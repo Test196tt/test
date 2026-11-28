@@ -4,7 +4,7 @@
 <title>Inventory</title>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--g:#13c455;--g2:#0e9a42;--g3:#52e88a;--tx:#f2f2f2;--mu:#a4a4a4;--pn:rgba(14,15,13,.80);--ln:rgba(0,0,0,.38)}
+:root{--g:#22c768;--g2:#16a352;--g3:#5ee59a;--tx:#f2f2f2;--bg:#141414;--bar:#0e0e0f;--tile:#1f1f20;--pill:#242425}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:transparent;font-family:Kanit,"Noto Sans Thai",Tahoma,sans-serif;color:var(--tx);overflow:hidden;user-select:none}
 #app{display:none;position:fixed;inset:0;align-items:center;justify-content:center}
@@ -15,82 +15,84 @@ html,body{height:100%;background:transparent;font-family:Kanit,"Noto Sans Thai",
 @keyframes inIn{from{opacity:0;transform:translateY(20px) scale(calc(var(--k,1)*.95))}to{opacity:1;transform:scale(var(--k,1))}}
 @keyframes inOut{to{opacity:0;transform:translateY(12px) scale(calc(var(--k,1)*.97))}}
 @media(prefers-reduced-motion:reduce){#app .wrap{animation:none!important}}
-.wrap{position:relative;display:grid;grid-template-columns:64px 480px;gap:12px;align-items:stretch}
+.wrap{position:relative;display:grid;grid-template-columns:64px 520px;gap:0 12px;align-items:stretch}
 
-/* ---- คีย์ลัด 7 ช่อง (ซ้าย) ---- */
-.side{display:flex;flex-direction:column;background:var(--pn);border-radius:8px;overflow:hidden;filter:drop-shadow(0 10px 24px #0008)}
-.h{position:relative;flex:1;border-bottom:1px solid var(--ln);display:grid;place-items:center;cursor:pointer}
-.h:last-child{border-bottom:0}
-.h:hover,.h.on{background:rgba(19,196,85,.16)}
-.h b{position:absolute;top:6px;left:8px;font-size:10px;font-weight:500;color:#d0d0d0}
+/* ---- ช่องคีย์ลัด (ซ้าย) ลบได้ถ้าไม่ใช้: .side{display:none} ---- */
+.side{display:flex;flex-direction:column;gap:5px;filter:drop-shadow(0 6px 16px #0008)}
+.h{position:relative;flex:1;min-height:0;display:grid;place-items:center;cursor:pointer;background:var(--bg);border-radius:10px;border:1px solid #262626}
+.h:hover,.h.on{border-color:var(--g);background:#17231c}
+.h b{position:absolute;top:4px;left:7px;font-size:10px;font-weight:600;color:var(--g3)}
 .h img{width:56%;height:56%;object-fit:contain;pointer-events:none}
 
 /* ---- แผงหลัก ---- */
-.win{filter:drop-shadow(0 10px 24px #0008)}
-.in{border-radius:8px;overflow:hidden;background:var(--pn)}
-.top{display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--g);color:#fff}
-.top>svg{width:20px;height:20px;flex:none}
-.tt{display:flex;flex-direction:column;line-height:1.1;margin-right:auto}
-.tt b{font-size:15px;font-weight:600;letter-spacing:1.3px}
-.tt span{font-size:11px;font-weight:400;opacity:.85;margin-top:3px}
-.x{width:26px;height:26px;display:grid;place-items:center;cursor:pointer;margin-left:2px}
-.x svg{width:20px;height:20px}.x:hover{transform:scale(1.12)}
-.body{position:relative}
-.gw{display:flex;position:relative}
-.grid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(6,1fr);height:432px;overflow-y:hidden;margin-right:10px;
-  background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(90deg,var(--ln) 1px,transparent 1px);background-size:100% 72px,calc(100%/6) 100%;background-position:0 -1px,-1px 0}
-.s{position:relative;height:72px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;border:1px solid transparent}
-.s:hover{background:rgba(255,255,255,.07)}
-.s.sel{background:rgba(19,196,85,.2);border-color:var(--g)}
-.s img{width:38px;height:38px;object-fit:contain;pointer-events:none;margin-bottom:6px}
-.s .q{position:absolute;top:4px;right:6px;font-size:9px;font-weight:600;color:#fff}
-.s .n{position:absolute;left:4px;right:4px;bottom:4px;text-align:center;font-size:8.5px;color:#dcdcdc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.s.m{background:rgba(19,196,85,.1)}
-.s.e{cursor:default}.s.e:hover{background:none}
-
-/* แถบเลื่อนสีเขียวขวาสุด */
-.sb{position:absolute;right:2px;top:0;bottom:0;width:5px}
-.a{display:none}
+.win{filter:drop-shadow(0 10px 28px #000a)}
+.in{border-radius:14px;overflow:hidden;background:var(--bg)}
+.top{display:flex;align-items:center;gap:10px;padding:0 14px;height:48px;background:var(--bar)}
+.srch{display:flex;align-items:center;gap:8px;width:150px;height:26px;padding:0 10px;background:var(--pill);border-radius:13px}
+.srch svg{width:14px;height:14px;flex:none;color:var(--g)}
+.srch input{flex:1;min-width:0;background:none;border:0;outline:0;color:#eee;font:500 11px Kanit,sans-serif;text-align:center;user-select:text}
+.srch input::placeholder{color:#e8e8e8}
+.pgn{margin-left:auto;display:flex;align-items:center;gap:14px}
+.a{width:26px;height:26px;display:grid;place-items:center;cursor:pointer;color:var(--g)}
+.a svg{width:26px;height:26px}.a:hover{color:var(--g3)}
+#pg{min-width:44px;height:22px;display:grid;place-items:center;background:var(--pill);border-radius:11px;font-size:11px;font-weight:600}
+.x{display:none}   /* ไม่มีปุ่ม X ในต้นแบบ (ปิดด้วย ESC/ปุ่มของเกม) ลบบรรทัดนี้ถ้าอยากให้มี */
+.gw{position:relative;display:flex}
+.grid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:80px;gap:5px;padding:7px 14px 6px 8px;height:428px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;touch-action:none;align-content:start;background:#171717}
+.grid::-webkit-scrollbar{display:none}
+.s{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;background:var(--tile);border-radius:8px;border:1px solid transparent}
+.s:hover{background:#2a2a2b}
+.s.sel{background:#183323;border-color:var(--g)}
+.s img{width:36px;height:36px;object-fit:contain;pointer-events:none}
+.s .q{position:absolute;left:0;right:0;top:4px;text-align:center;font-size:10px;font-weight:500;color:#fff}
+.s .n{position:absolute;left:3px;right:3px;bottom:5px;text-align:center;font-size:9px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s.m .q{color:var(--g3)}
+/* แถบเขียวด้านขวา = ตำแหน่งหน้าปัจจุบัน */
+.sb{position:absolute;right:4px;top:7px;bottom:6px;width:5px}
 .trk{position:absolute;inset:0;width:5px}
 .th{position:absolute;left:0;right:0;top:0;height:30px;background:var(--g);border-radius:3px}
 
-.ft{display:flex;align-items:center;gap:14px;padding:0 14px;height:56px;background:rgba(20,21,19,.92)}
-.srch{display:flex;align-items:center;gap:8px;width:190px;height:34px;padding:0 12px;background:rgba(0,0,0,.45);border-left:3px solid var(--g)}
-.srch svg{width:15px;height:15px;flex:none;color:#ddd}
-.srch input{flex:1;min-width:0;background:none;border:0;outline:0;color:#eee;font:500 11px Kanit,sans-serif;letter-spacing:.8px;text-transform:uppercase;user-select:text}
-.srch input::placeholder{color:#aaa}
-.wt{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:11px;font-weight:500;color:#ddd}
-.wt svg{width:15px;height:15px;color:#ddd}
-.bar{width:140px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.bar div{height:100%;background:var(--g);width:0}
-.btn{background:var(--g);color:#fff;border:0;border-radius:6px;padding:6px 16px;font:600 12px Kanit,sans-serif;cursor:pointer;white-space:nowrap}
+.ft{display:flex;align-items:center;gap:10px;padding:0 14px;height:46px;background:var(--bar)}
+.nt{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;font-weight:500;color:#e8e8e8;white-space:nowrap}
+.sw{position:relative;width:44px;height:22px;border-radius:11px;background:var(--pill);display:block}
+.sw svg{position:absolute;left:6px;top:4px;width:14px;height:14px;color:#fff}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:var(--g);transition:all .15s}
+.nt.off .sw svg{display:none}.nt.off .sw::after{background:#666;right:25px}
+.cn{margin-left:auto;width:150px;text-align:center;font-size:10.5px;font-weight:500;color:#eee}
+.cn b{font-weight:600;color:var(--g3);margin-left:4px}
+.bar{height:4px;margin-top:5px;border-radius:2px;background:#2a2a2b;overflow:hidden}.bar div{height:100%;background:var(--g);width:0}
+.btn{background:var(--g);color:#05210f;border:0;border-radius:6px;padding:6px 16px;font:600 12px Kanit,sans-serif;cursor:pointer;white-space:nowrap}
 .btn:hover{filter:brightness(1.12)}
-.pop{position:absolute;z-index:5;display:none;padding:4px;background:#161715;border:1px solid var(--g);border-radius:8px;box-shadow:0 6px 20px #000a}
+.pop{position:absolute;z-index:5;display:none;padding:4px;background:#101010;border:1px solid var(--g);border-radius:8px;box-shadow:0 6px 20px #000a}
 .pop.on{display:flex}
 .ghost{position:fixed;z-index:20;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;opacity:.9;filter:drop-shadow(0 4px 8px #000a)}
 </style></head><body>
 <div id="app"><div class="wrap">
  <div class="side" id="side"></div>
  <div class="win"><div class="in">
-  <div class="top"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a1.5 1.5 0 0 1 1.5 1.5V7h-2V5h-5v2h-2V4.5A1.5 1.5 0 0 1 9 3z"/><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3H3z"/><path d="M3 13.5h7V15h4v-1.5h7V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-   <div class="tt"><b>INVENTORY</b><span>ช่องเก็บของ</span></div>
+  <div class="top">
+   <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="ค้นหาไอเท็ม" autocomplete="off"></label>
+   <div class="pgn">
+    <div class="a" id="pv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6l-6 6 6 6M20 6l-6 6 6 6"/></svg></div>
+    <div id="pg">1</div>
+    <div class="a" id="nx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6l6 6-6 6M4 6l6 6-6 6"/></svg></div>
+   </div>
    <div class="x" id="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5L5 19"/></svg></div>
   </div>
-  <div class="body">
-   <div class="gw"><div class="grid" id="grid"></div>
-    <div class="sb"><div class="a" id="up"></div><div class="trk"><div class="th" id="th"></div></div><div class="a" id="dn"></div></div></div>
-   <div class="ft">
-    <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="SEARCH" autocomplete="off"></label>
-    <div class="wt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 7a4 4 0 0 1 8 0h-2.2a1.8 1.8 0 0 0-3.6 0zM6 9h12l3 11H3z"/></svg><div class="bar"><div id="fill"></div></div><span id="cnt">0.0 / 50.0 KG</span></div>
-   </div>
+  <div class="gw"><div class="grid" id="grid"></div>
+   <div class="sb"><div class="trk"><div class="th" id="th"></div></div></div></div>
+  <div class="ft">
+   <div class="nt" id="nt"><i class="sw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></i><span>แจ้งเตือน</span></div>
+   <div class="cn"><span>จำนวนไอเท็ม<b id="cnt">0 / 40</b></span><div class="bar"><div id="fill"></div></div></div>
   </div>
  </div></div>
  <div class="pop" id="pop"><button class="btn" id="use">ใช้ไอเทม</button></div>
 </div></div>
 <script>
 const IT=[["ไม่พบข้อมูล","item_0","u"],["ปูน","item_1","u"],["สายไฟ","item_2","u"],["องุ่น","item_3","f"],["แตงโม","item_4","f"],["ข้าว","item_5","f"],["เห็ด","item_6","f"],["แร่เหลือง","item_7","u"],["แร่เขียว","item_8","u"],["แร่ฟ้า","item_9","u"],["แร่แดง","item_10","u"],["แร่","item_11","u"],["สนับ","item_12","w"],["ไม้สนุ๊ก","item_13","w"],["ไม้เบสบอล","item_14","w"],["ไม้กอล์ฟ","item_15","w"],["คาตานะ","item_16","w"],["มีด","Ko","w"],["ไม้เบสบอลเทียร์2","item_14","w"],["ไม้เบสบอลเทียร์3","item_14","w"],["ไม้เบสบอลเทียร์4","item_14","w"],["ไม้เบสบอลเทียร์5","item_14","w"],["คาตานะเทียร์2","item_16","w"],["คาตานะเทียร์3","item_16","w"],["มีดเทียร์2","Ko","w"],["มีดเทียร์3","Ko","w"],["มีดเทียร์4","Ko","w"],["มือถือ","item_17","u"],["ตะกร้า","item_0","u"],["พิซซ่า","item_18","f"],["น้ำเปล่า","item_19","f"],["วิทยุ","reo","u"],["เกราะ","ga","u"],["aed","aed","u"],["แหวนแก๊ง","va","s"],["ยาปั้ม","ya","u"],["ปืนยิงสตั้น","te","w"],["Boombox","boom","u"],["ฉลาม","sar","u"],["อาหารฉลาม","ag","f"],["ฉลามโต","sar","u"],["โทเคนฮาโลวีน","hallo","u"],["แฟชั่นฟักทอง","funk","s"],["กุญแจตู้เซฟ","safekey","u"],["กุญแจตู้เซฟเทียร์2","safekey","u"],["กุญแจตู้เซฟเทียร์3","safekey","u"],["เงิน","money","m"],["เงินแดง","redmoney","m"],["กาชาปองสายฟรี","gacha_free","u"],["เบ็ดตกปลา","item_49","u"],["เหยื่อ","item_50","u"],["ปลาทู","item_51","u"],["ปลาเหลือง","item_52","u"],["ปลาส้ม","item_53","u"],["เต่า","item_54","u"],["ปลาฉลาม","item_55","u"],["กาชาปองสายเติม","gacha_topup","u"],["แฟชั่นวงเวทไฟ","firecircle","s"],["อุปกรณ์งัดตู้เซฟ","safekit","u"],["กัญชา","cannabis","u"]];
-const MAXSLOT=40,IMG="items/",ROWS=5,PREVIEW=false;
+const HOTN=7,MAXSLOT=40,IMG="items/",ROWS=5,PREVIEW=false;
 const PH="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" rx="9" fill="#121212" stroke="#12b84f" stroke-width="2"/><path d="M24 13l9 11-9 11-9-11z" fill="#12b84f"/></svg>');
-let items=[],hot=[],sel=-1,Q="";const MAXW=50,WSTACK=0.5; // น้ำหนักต่อ 1 ช่อง (กก.) ปรับได้
+let items=[],hot=[],sel=-1,Q="",T="a",P=0,pages=1;const PER=35;const MAXW=50,WSTACK=0.5; // น้ำหนักต่อ 1 ช่อง (กก.) ปรับได้
 
 const fmt=n=>n>=1e9?(n/1e9).toFixed(2).replace(/\.?0+$/,"")+"B":n>=1e6?(n/1e6).toFixed(2).replace(/\.?0+$/,"")+"M":n.toLocaleString("en-US");
 const isM=o=>IT[o.i][2]=="m";
@@ -131,7 +133,7 @@ const SND={
 const play=n=>{if(SFX.on)try{SND[n]()}catch(_){}};
 document.addEventListener("pointerdown",()=>actx(),{once:true}); // ปลดล็อกเสียงเมื่อแตะครั้งแรก
 let ct;
-const openUI=()=>{play("open");clearTimeout(ct);$("app").classList.remove("out");$("app").classList.add("on");fit()};
+const openUI=()=>{play("open");clearTimeout(ct);$("app").classList.remove("out");$("app").classList.add("on");fit();arrows()};
 const closeUI=()=>{if(!$("app").classList.contains("on"))return;play("close");sel=-1;place();$("app").classList.add("out");ct=setTimeout(()=>$("app").classList.remove("on","out"),180)};
 const send=(e,v)=>{if(e=="inv:hotkey")play("hot");else if(e=="inv:use")play("use");try{cef.emit(e,v)}catch(_){console.log(e,v);if(PREVIEW&&e=="inv:close"){closeUI();setTimeout(openUI,900)}}};
 const hslot=k=>`<div class="h" data-h="${k}"><b>${k}</b>${hot[k-1]>=0?img(hot[k-1]):''}</div>`;
@@ -151,30 +153,37 @@ function place(){
  p.style.left=((left-w.left)/K)+"px";p.style.top=((r.top-w.top+(r.height-ph)/2)/K)+"px";
 }
 let gridKey="";
+const stepPx=()=>Math.max(1,Math.floor($("grid").clientHeight/85))*85; // เลื่อนทีละ "หน้า" = หลายแถวเต็ม
 const arrows=()=>{
- const g=$("grid"),th=$("th"),h=th.parentNode.clientHeight,over=g.scrollHeight>g.clientHeight+1;
- $("up").style.opacity=g.scrollTop<=1?.3:1;$("dn").style.opacity=g.scrollTop+g.clientHeight>=g.scrollHeight-1?.3:1;
+ const g=$("grid"),th=$("th"),h=th.parentNode.clientHeight,over=g.scrollHeight>g.clientHeight+1,st=stepPx();
  th.style.display=over?"block":"none";
- if(over){const th_h=Math.max(18,g.clientHeight/g.scrollHeight*h);th.style.height=th_h+"px";th.style.top=(g.scrollTop/(g.scrollHeight-g.clientHeight)*(h-th_h))+"px"}
+ if(over){const t=Math.max(18,g.clientHeight/g.scrollHeight*h);th.style.height=t+"px";th.style.top=g.scrollTop/(g.scrollHeight-g.clientHeight)*(h-t)+"px"}
+ pages=Math.max(1,Math.ceil((g.scrollHeight-g.clientHeight)/st-.05)+1);P=g.scrollTop>=g.scrollHeight-g.clientHeight-2?pages-1:Math.min(pages-1,Math.round(g.scrollTop/st));$("pg").textContent=P+1;
 };
+const go=d=>{$("grid").scrollBy({top:d*stepPx(),behavior:"smooth"});play("sel")};
 function draw(){
- const g=$("grid"),vis=items.filter(o=>!Q||IT[o.i][0].toLowerCase().includes(Q)),key=Q+"|"+vis.map(o=>o.s+":"+o.i+":"+o.q).join(";");
+ const g=$("grid"),vis=items.filter(o=>(!Q||IT[o.i][0].toLowerCase().includes(Q))&&(T=="a"||(T=="w")==(IT[o.i][2]=="w"))),key=T+Q+"|"+vis.map(o=>o.s+":"+o.i+":"+o.q).join(";");
  if(key!==gridKey){ // สร้างตารางใหม่เฉพาะตอนข้อมูลเปลี่ยน ไม่งั้นการเลื่อนจะถูกรีเซ็ต
   gridKey=key;
   let h=vis.map(o=>`<div class="s ${o.s==sel?"sel":""}${isM(o)?" m":""}" data-s="${o.s}" title="${o.q}"><span class="q">${fmt(o.q)}</span>${img(o.i)}<span class="n">${IT[o.i][0]}</span></div>`).join("");
-  if(!Q)for(let k=items.length;k<Math.max(MAXSLOT+items.filter(isM).length,36);k++)h+='<div class="s e"></div>';
+  
   const st=g.scrollTop;g.innerHTML=h;g.scrollTop=st;
  }else g.querySelectorAll(".s[data-s]").forEach(el=>el.classList.toggle("sel",+el.dataset.s==sel));
- const used=items.filter(o=>!isM(o)).length; // เงิน/เงินแดงไม่นับเป็นช่อง
- const wt=Math.min(MAXW,used*WSTACK);$("cnt").textContent=wt.toFixed(1)+" / "+MAXW.toFixed(1)+" KG";$("fill").style.width=(wt/MAXW*100)+"%";
- $("side").innerHTML=[1,2,3,4,5,6,7].map(hslot).join("");
+ const used=new Set(items.filter(o=>!isM(o)).map(o=>o.i)).size; // ชนิดซ้ำนับ 1 / เงิน-เงินแดงไม่นับ
+ $("cnt").textContent=used+" / "+MAXSLOT;$("fill").style.width=Math.min(100,used/MAXSLOT*100)+"%";
+ $("side").innerHTML=Array.from({length:HOTN},(_,i)=>i+1).map(hslot).join("");
  arrows();place();
 }
 let drag=null,skip=false;
 const hAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest("[data-h]")};
-$("grid").addEventListener("pointerdown",e=>{const s=e.target.closest("[data-s]");if(s&&e.button==0)drag={s:+s.dataset.s,x:e.clientX,y:e.clientY,g:null,h:null}});
+$("grid").addEventListener("pointerdown",e=>{const s=e.target.closest("[data-s]");if(e.button==0)drag={s:s?+s.dataset.s:-1,x:e.clientX,y:e.clientY,g:null,h:null,t:e.pointerType,st:$("grid").scrollTop,mode:e.pointerType=="touch"?"":"item"}});
 document.addEventListener("pointermove",e=>{
  if(!drag)return;
+ if(!drag.g&&drag.mode!="item"){ // นิ้ว: ตัดสินว่าปัดเลื่อน หรือ ลากไอเท็ม
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.mode){if(Math.hypot(dx,dy)<8)return;drag.mode=Math.abs(dy)>Math.abs(dx)?"scroll":"item"}
+  if(drag.mode=="scroll"){$("grid").scrollTop=drag.st-dy;return}
+ }
  if(!drag.g){
   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
   const it=items.find(o=>o.s==drag.s);if(!it)return;
@@ -188,7 +197,7 @@ document.addEventListener("pointermove",e=>{
 document.addEventListener("pointerup",e=>{
  if(!drag)return;
  const d=drag;drag=null;
- if(!d.g)return;
+ if(!d.g){if(d.mode=="scroll"){skip=true;setTimeout(()=>skip=false,0)}return}
  d.g.remove();if(d.h)d.h.classList.remove("on");
  const h=hAt(e.clientX,e.clientY);
  if(h)send("inv:hotkey",d.s+"|"+h.dataset.h);
@@ -208,9 +217,12 @@ $("use").onclick=()=>{if(sel>=0)send("inv:use",String(sel))};
 $("grid").addEventListener("scroll",()=>{place();arrows()});
 $("q").oninput=e=>{Q=e.target.value.trim().toLowerCase();sel=-1;$("grid").scrollTop=0;draw()};
 $("close").onclick=()=>send("inv:close","");
-$("up").onclick=()=>$("grid").scrollBy({top:-72,behavior:"smooth"});
-$("dn").onclick=()=>$("grid").scrollBy({top:72,behavior:"smooth"});
-$("grid").addEventListener("wheel",e=>{$("grid").scrollBy({top:e.deltaY>0?72:-72,behavior:"smooth"})});
+// แท็บหมวด: อาวุธ / อื่นๆ / ทั้งหมด
+document.querySelectorAll(".tb").forEach(b=>b.onclick=()=>{T=b.dataset.t;document.querySelectorAll(".tb").forEach(x=>x.classList.toggle("on",x===b));sel=-1;$("grid").scrollTop=0;play("sel");draw()});
+// สวิตช์ NOTIFICATION: ส่ง inv:notif 1/0 ไปเซิร์ฟเวอร์ (ถ้าไม่ได้ใช้ ลบบรรทัดนี้และ .nt ใน HTML ได้)
+$("nt").onclick=()=>{const on=$("nt").classList.toggle("off")==false;play("sel");send("inv:notif",on?"1":"0")};
+$("pv").onclick=()=>go(-1);
+$("nx").onclick=()=>go(1);
 addEventListener("keydown",e=>{if(e.key=="Escape")send("inv:close","")});
 // รับจากเซิร์ฟเวอร์: items = "slot:index:qty;..."  hotkeys = "idx,idx,..." (-1 = ว่าง)
 function load(a,b){
