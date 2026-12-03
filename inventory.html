@@ -53,11 +53,6 @@ html,body{height:100%;background:transparent;font-family:Kanit,"Noto Sans Thai",
 .th{position:absolute;left:0;right:0;top:0;height:30px;background:var(--g);border-radius:3px}
 
 .ft{display:flex;align-items:center;gap:10px;padding:0 14px;height:46px;background:var(--bar)}
-.nt{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;font-weight:500;color:#e8e8e8;white-space:nowrap}
-.sw{position:relative;width:44px;height:22px;border-radius:11px;background:var(--pill);display:block}
-.sw svg{position:absolute;left:6px;top:4px;width:14px;height:14px;color:#fff}
-.sw::after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:var(--g);transition:all .15s}
-.nt.off .sw svg{display:none}.nt.off .sw::after{background:#666;right:25px}
 .cn{margin-left:auto;width:150px;text-align:center;font-size:10.5px;font-weight:500;color:#eee}
 .cn b{font-weight:600;color:var(--g3);margin-left:4px}
 .bar{height:4px;margin-top:5px;border-radius:2px;background:#2a2a2b;overflow:hidden}.bar div{height:100%;background:var(--g);width:0}
@@ -82,7 +77,6 @@ html,body{height:100%;background:transparent;font-family:Kanit,"Noto Sans Thai",
   <div class="gw"><div class="grid" id="grid"></div>
    <div class="sb"><div class="trk"><div class="th" id="th"></div></div></div></div>
   <div class="ft">
-   <div class="nt" id="nt"><i class="sw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></i><span>แจ้งเตือน</span></div>
    <div class="cn"><span>จำนวนไอเท็ม<b id="cnt">0 / 40</b></span><div class="bar"><div id="fill"></div></div></div>
   </div>
  </div></div>
@@ -219,8 +213,6 @@ $("q").oninput=e=>{Q=e.target.value.trim().toLowerCase();sel=-1;$("grid").scroll
 $("close").onclick=()=>send("inv:close","");
 // แท็บหมวด: อาวุธ / อื่นๆ / ทั้งหมด
 document.querySelectorAll(".tb").forEach(b=>b.onclick=()=>{T=b.dataset.t;document.querySelectorAll(".tb").forEach(x=>x.classList.toggle("on",x===b));sel=-1;$("grid").scrollTop=0;play("sel");draw()});
-// สวิตช์ NOTIFICATION: ส่ง inv:notif 1/0 ไปเซิร์ฟเวอร์ (ถ้าไม่ได้ใช้ ลบบรรทัดนี้และ .nt ใน HTML ได้)
-$("nt").onclick=()=>{const on=$("nt").classList.toggle("off")==false;play("sel");send("inv:notif",on?"1":"0")};
 $("pv").onclick=()=>go(-1);
 $("nx").onclick=()=>go(1);
 addEventListener("keydown",e=>{if(e.key=="Escape")send("inv:close","")});
