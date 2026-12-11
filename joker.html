@@ -83,6 +83,7 @@
 (function () {
   var fx = document.getElementById('fx');
   var lastRun = 0;
+  var lastSound = 0;
 
   /* ---------- เสียงตลก: เสียงหัวเราะสังเคราะห์ด้วย WebAudio (ไม่ต้องใช้ไฟล์เสียง) ---------- */
   var ctx = null;
@@ -143,13 +144,18 @@
   /* ---------- เล่นเอฟเฟกต์ ---------- */
   function play() {
     var now = Date.now();
-    if (now - lastRun < 250) return;     // กันเรียกซ้ำจากหลายช่องทางพร้อมกัน
+    if (now - lastRun < 80) return;      // กันเรียกซ้ำจากหลายช่องทางพร้อมกัน (event + visibility)
     lastRun = now;
 
     fx.classList.remove('on');
     void fx.offsetWidth;                  // บังคับ reflow เพื่อเริ่มอนิเมชันใหม่
     fx.classList.add('on');
-    laughSound();
+
+    // ภาพขึ้นทุกครั้งที่ตีโดน ส่วนเสียงเล่นห่างกันอย่างน้อย 0.7 วิ กันเสียงหัวเราะซ้อนกันรัว
+    if (now - lastSound > 700) {
+      lastSound = now;
+      laughSound();
+    }
   }
   window.jokerPlay = play;                // ไว้ทดสอบในเบราว์เซอร์: เปิดคอนโซลแล้วพิมพ์ jokerPlay()
 
