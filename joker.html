@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Joker Hit Effect</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  /* หน้านี้เป็น overlay โปร่งใสของ CEF ไม่บังการกดของผู้เล่น */
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: transparent;
+    pointer-events: none;
+    user-select: none; -webkit-user-select: none;
+  }
+
+  #fx { position: fixed; inset: 0; opacity: 0; }
+
+  /* ขอบจอม่วง-เขียว (สีโจ๊กเกอร์) */
+  #edge {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(110,0,170,.55) 78%, rgba(40,200,60,.75) 100%);
+    box-shadow: inset 0 0 90px 30px rgba(130,20,190,.75), inset 0 0 200px 60px rgba(50,220,80,.35);
+  }
+
+  /* ลายไพ่/รอยยิ้มที่มุมจอ */
+  .corner {
+    position: absolute; font-size: 64px; line-height: 1;
+    filter: drop-shadow(0 0 8px rgba(120,0,180,.9));
+  }
+  #c1 { top: 4%;    left: 3%;  transform: rotate(-14deg); }
+  #c2 { top: 4%;    right: 3%; transform: rotate(14deg); }
+  #c3 { bottom: 5%; left: 3%;  transform: rotate(12deg); }
+  #c4 { bottom: 5%; right: 3%; transform: rotate(-12deg); }
+
+  #ha {
+    position: absolute; left: 50%; top: 10%;
+    transform: translateX(-50%) rotate(-4deg);
+    font: 900 44px/1 "Impact", "Arial Black", sans-serif;
+    letter-spacing: 4px; white-space: nowrap;
+    color: #7CFC3A;
+    text-shadow: 3px 3px 0 #5b0f8c, -2px -2px 0 #2a0640, 0 0 18px rgba(124,252,58,.8);
+  }
+
+  /* เล่นตอนมี class "on" (ตัด class แล้วใส่ใหม่เพื่อเริ่มอนิเมชันใหม่ทุกครั้งที่ตีโดน) */
+  #fx.on { animation: fxlife 2.4s ease-out forwards; }
+  #fx.on #edge { animation: pulse .38s ease-in-out 6; }
+  #fx.on .corner { animation: wobble .3s ease-in-out 8; }
+  #fx.on #ha { animation: shake .12s linear 18; }
+
+  @keyframes fxlife {
+    0%   { opacity: 0; }
+    8%   { opacity: 1; }
+    70%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes pulse {
+    0%, 100% { filter: brightness(1); }
+    50%      { filter: brightness(1.6) saturate(1.3); }
+  }
+  @keyframes wobble {
+    0%, 100% { transform: rotate(-10deg) scale(1); }
+    50%      { transform: rotate(10deg) scale(1.18); }
+  }
+  @keyframes shake {
+    0%, 100% { margin-left: 0; }
+    25%      { margin-left: -4px; }
+    75%      { margin-left: 4px; }
+  }
+</style>
+</head>
+<body>
+  <div id="fx">
+    <div id="edge"></div>
+    <div class="corner" id="c1">🃏</div>
+    <div class="corner" id="c2">🃏</div>
+    <div class="corner" id="c3">🃏</div>
+    <div class="corner" id="c4">🃏</div>
+    <div id="ha">HA HA HA!</div>
+  </div>
+
+<script>
+(function () {
+  var fx = document.getElementById('fx');
+  var lastRun = 0;
+
+  /* ---------- เสียงตลก: เสียงหัวเราะสังเคราะห์ด้วย WebAudio (ไม่ต้องใช้ไฟล์เสียง) ---------- */
+  var ctx = null;
+  function getCtx() {
+    try {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch (e) { ctx = null; }
+    return ctx;
+  }
+
+  function laughSound() {
+    var c = getCtx();
+    if (!c) return;
+    var t0 = c.currentTime + 0.02;
+    var master = c.createGain();
+    master.gain.value = 0.5;
+    master.connect(c.destination);
+
+    // "ฮะ ฮะ ฮะ ฮะ" 5 พยางค์ ระดับเสียงไล่ลง
+    var base = 420;
+    for (var i = 0; i < 5; i++) {
+      var t = t0 + i * 0.17;
+      var f = base - i * 38;
+
+      var osc = c.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(f * 1.25, t);
+      osc.frequency.exponentialRampToValueAtTime(f, t + 0.12);
+
+      var bp = c.createBiquadFilter();       // ทำให้เสียงคล้ายสระ "อา"
+      bp.type = 'bandpass';
+      bp.frequency.value = 900 - i * 40;
+      bp.Q.value = 3;
+
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(1, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+
+      osc.connect(bp); bp.connect(g); g.connect(master);
+      osc.start(t); osc.stop(t + 0.16);
+    }
+
+    // เสียง "บอย" ปิดท้ายให้ตลก
+    var b = c.createOscillator(), bg = c.createGain();
+    var tb = t0 + 0.95;
+    b.type = 'sine';
+    b.frequency.setValueAtTime(520, tb);
+    b.frequency.exponentialRampToValueAtTime(140, tb + 0.35);
+    bg.gain.setValueAtTime(0.0001, tb);
+    bg.gain.exponentialRampToValueAtTime(0.9, tb + 0.02);
+    bg.gain.exponentialRampToValueAtTime(0.0001, tb + 0.4);
+    b.connect(bg); bg.connect(master);
+    b.start(tb); b.stop(tb + 0.42);
+  }
+
+  /* ---------- เล่นเอฟเฟกต์ ---------- */
+  function play() {
+    var now = Date.now();
+    if (now - lastRun < 250) return;     // กันเรียกซ้ำจากหลายช่องทางพร้อมกัน
+    lastRun = now;
+
+    fx.classList.remove('on');
+    void fx.offsetWidth;                  // บังคับ reflow เพื่อเริ่มอนิเมชันใหม่
+    fx.classList.add('on');
+    laughSound();
+  }
+  window.jokerPlay = play;                // ไว้ทดสอบในเบราว์เซอร์: เปิดคอนโซลแล้วพิมพ์ jokerPlay()
+
+  /* ---------- รับ event "joker:hit" จากเซิร์ฟเวอร์ ----------
+     ผมไม่เห็นว่า halloween.html / twitter.html ของคุณรับ event จากไคลเอนต์ยังไง
+     เลยใส่ไว้หลายช่องทาง ถ้าหน้าอื่นใช้ชื่อฟังก์ชันอื่น ให้แก้ตรงนี้ให้เหมือนกัน */
+  try {
+    if (window.cef && typeof window.cef.on === 'function') window.cef.on('joker:hit', play);
+  } catch (e) {}
+
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (_) {} }
+    if (d === 'joker:hit' || (d && (d.event === 'joker:hit' || d.name === 'joker:hit' || d.eventName === 'joker:hit'))) play();
+  });
+
+  // เบราว์เซอร์ถูกโชว์ขึ้นมา (Cef_Hide false) -> เล่นเลย กรณีไคลเอนต์ไม่ส่ง event เข้าหน้า
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) play();
+  });
+})();
+</script>
+</body>
+</html>
