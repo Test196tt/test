@@ -23,30 +23,65 @@
     box-shadow: inset 0 0 90px 30px rgba(255,210,30,.7), inset 0 0 200px 60px rgba(255,240,140,.35);
   }
 
-  /* รอยตีนแมวที่มุมจอ */
-  .paw {
-    position: absolute; font-size: 60px; line-height: 1;
-    filter: drop-shadow(0 0 8px rgba(255,190,0,.95));
+  /* หน้าแมว SVG ที่มุมจอทั้ง 4 */
+  .cat {
+    position: absolute; width: 130px; height: 130px;
+    transform: rotate(var(--r));
+    filter: drop-shadow(0 0 10px rgba(255,190,0,.95));
   }
-  #p1 { top: 5%;    left: 3%;  transform: rotate(-20deg); }
-  #p2 { top: 5%;    right: 3%; transform: rotate(20deg); }
-  #p3 { bottom: 6%; left: 3%;  transform: rotate(18deg); }
-  #p4 { bottom: 6%; right: 3%; transform: rotate(-18deg); }
+  #c1 { top: 12px;    left: 12px;  --r: -12deg; }
+  #c2 { top: 12px;    right: 12px; --r: 12deg; }
+  #c3 { bottom: 12px; left: 12px;  --r: 12deg; }
+  #c4 { bottom: 12px; right: 12px; --r: -12deg; }
 
-  #meow {
-    position: absolute; left: 50%; top: 10%;
-    transform: translateX(-50%) rotate(-3deg);
-    font: 900 46px/1 "Tahoma", "Arial Rounded MT Bold", sans-serif;
-    letter-spacing: 3px; white-space: nowrap;
-    color: #fff;
-    text-shadow: 3px 3px 0 #f5a800, -2px -2px 0 #b87400, 0 0 18px rgba(255,210,40,.95);
+
+  /* แฟลชตอนตีโดน */
+  #flash {
+    position: absolute; inset: 0; opacity: 0;
+    background: radial-gradient(circle at center, rgba(255,255,255,.85), rgba(255,230,120,.5) 55%, rgba(255,200,20,0) 85%);
+  }
+
+  /* รอยกรงเล็บ */
+  #claw {
+    position: absolute; left: 50%; top: 50%;
+    width: 55vmin; height: 55vmin; margin: -27.5vmin 0 0 -27.5vmin;
+    transform: rotate(-8deg); opacity: 0;
+    filter: drop-shadow(0 0 8px rgba(255,160,0,.95)) drop-shadow(0 0 20px rgba(255,210,40,.8));
+  }
+  #claw path { fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+
+  /* อนุภาค / คลื่น / ดาวระยิบ */
+  #burst { position: absolute; inset: 0; overflow: hidden; }
+  .star {
+    position: absolute; left: 0; top: 0;
+    background: radial-gradient(circle, #fff 0%, #ffe14a 55%, #ffb000 100%);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    filter: drop-shadow(0 0 6px rgba(255,200,0,.9));
+    opacity: 0;
+    animation: fly .95s ease-out forwards;
+  }
+  .wave {
+    position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px;
+    border-radius: 50%; border: 5px solid rgba(255,225,80,.95);
+    box-shadow: 0 0 16px rgba(255,200,0,.9);
+    opacity: 0; animation: wave .8s ease-out forwards;
+  }
+  .twinkle {
+    position: absolute; background: #fff;
+    clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+    filter: drop-shadow(0 0 5px rgba(255,210,40,1));
+    opacity: 0; animation: twinkle .7s ease-in-out 2 forwards;
   }
 
   /* เล่นตอนมี class "on" (ตัด class แล้วใส่ใหม่เพื่อเริ่มอนิเมชันใหม่ทุกครั้งที่ตีโดน) */
-  #fx.on { animation: fxlife 2.4s ease-out forwards; }
+  #fx.on { animation: fxlife 2.4s ease-out forwards, shake .55s linear 1; }
+  #fx.on #flash { animation: flash .45s ease-out 1; }
+  #fx.on #claw { animation: clawfade 1.2s ease-out .05s 1 forwards; }
+  #fx.on #claw path { animation: slash .3s ease-out forwards; }
+  #fx.on #claw path:nth-child(2) { animation-delay: .08s; }
+  #fx.on #claw path:nth-child(3) { animation-delay: .16s; }
   #fx.on #edge { animation: pulse .5s ease-in-out 5; }
-  #fx.on .paw { animation: pat .35s ease-in-out 7; }
-  #fx.on #meow { animation: bounce .3s ease-in-out 8; }
+  #fx.on .cat { animation: popin .35s cubic-bezier(.2,1.7,.4,1) both, pat .35s ease-in-out .35s 6; }
 
   @keyframes fxlife {
     0%   { opacity: 0; }
@@ -59,23 +94,79 @@
     50%      { filter: brightness(1.4) saturate(1.2); }
   }
   @keyframes pat {
-    0%, 100% { transform: scale(1) rotate(-8deg); }
-    50%      { transform: scale(1.22) rotate(8deg); }
+    0%, 100% { transform: rotate(var(--r)) scale(1); }
+    50%      { transform: rotate(calc(var(--r) + 8deg)) scale(1.2); }
   }
-  @keyframes bounce {
-    0%, 100% { margin-top: 0; }
-    50%      { margin-top: -10px; }
+  @keyframes popin {
+    0%   { transform: rotate(var(--r)) scale(0); }
+    100% { transform: rotate(var(--r)) scale(1); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translate(0,0); }
+    15% { transform: translate(-9px, 5px); }
+    30% { transform: translate(8px, -6px); }
+    45% { transform: translate(-6px, -5px); }
+    60% { transform: translate(6px, 6px); }
+    80% { transform: translate(-3px, 2px); }
+  }
+  @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes slash { to { stroke-dashoffset: 0; } }
+  @keyframes clawfade { 0% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes fly {
+    0%   { opacity: 1; transform: translate(0,0) scale(.3) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(200deg); }
+  }
+  @keyframes wave {
+    0%   { opacity: 1; transform: scale(.4); }
+    100% { opacity: 0; transform: scale(7); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); }
+    50%      { opacity: 1; transform: scale(1) rotate(45deg); }
   }
 </style>
 </head>
 <body>
   <div id="fx">
     <div id="edge"></div>
-    <div class="paw" id="p1">🐾</div>
-    <div class="paw" id="p2">🐾</div>
-    <div class="paw" id="p3">🐾</div>
-    <div class="paw" id="p4">🐾</div>
-    <div id="meow">เมี้ยว~ 😺</div>
+    <div id="flash"></div>
+    <svg id="claw" viewBox="0 0 200 200" aria-hidden="true">
+      <path pathLength="1" d="M45 15 L105 185"/>
+      <path pathLength="1" d="M95 5 L155 175"/>
+      <path pathLength="1" d="M145 -5 L205 165"/>
+    </svg>
+    <div id="burst"></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <g id="catface" stroke="#6b3f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <polygon points="12,44 16,6 46,24" fill="#ffb81c"/>
+          <polygon points="88,44 84,6 54,24" fill="#ffb81c"/>
+          <polygon points="20,34 22,17 36,26" fill="#ff9db5" stroke="none"/>
+          <polygon points="80,34 78,17 64,26" fill="#ff9db5" stroke="none"/>
+          <ellipse cx="50" cy="58" rx="41" ry="35" fill="#ffd45a"/>
+          <path d="M50 25 V36 M40 27 L42 36 M60 27 L58 36" fill="none" stroke="#e08a00"/>
+          <ellipse cx="34" cy="54" rx="6" ry="8" fill="#2b1800" stroke="none"/>
+          <ellipse cx="66" cy="54" rx="6" ry="8" fill="#2b1800" stroke="none"/>
+          <circle cx="36" cy="51" r="2.4" fill="#fff" stroke="none"/>
+          <circle cx="68" cy="51" r="2.4" fill="#fff" stroke="none"/>
+          <polygon points="45,65 55,65 50,71" fill="#ff6f95" stroke-width="2"/>
+          <path d="M50 71 Q45 79 38 75 M50 71 Q55 79 62 75" fill="none"/>
+          <path d="M8 62 L28 66 M8 72 L28 71 M92 62 L72 66 M92 72 L72 71" fill="none" stroke-width="2.5"/>
+        </g>
+      </defs>
+    </svg>
+    <div class="cat" id="c1"><svg viewBox="0 0 100 100" aria-hidden="true">
+        <use href="#catface"/>
+      </svg></div>
+    <div class="cat" id="c2"><svg viewBox="0 0 100 100" aria-hidden="true">
+        <use href="#catface"/>
+      </svg></div>
+    <div class="cat" id="c3"><svg viewBox="0 0 100 100" aria-hidden="true">
+        <use href="#catface"/>
+      </svg></div>
+    <div class="cat" id="c4"><svg viewBox="0 0 100 100" aria-hidden="true">
+        <use href="#catface"/>
+      </svg></div>
   </div>
 
 <script>
@@ -136,6 +227,44 @@
     osc.stop(t + dur + 0.02); lfo.stop(t + dur + 0.02);
   }
 
+  var burstEl = document.getElementById('burst');
+
+  /* ---------- ดาวพุ่ง + คลื่น + ดาวระยิบ ---------- */
+  function burst() {
+    burstEl.innerHTML = '';
+    var w = window.innerWidth, h = window.innerHeight, i, k;
+    var corners = [[75, 75], [w - 75, 75], [75, h - 75], [w - 75, h - 75]];
+    corners.forEach(function (p) {
+      var wv = document.createElement('div');
+      wv.className = 'wave';
+      wv.style.left = p[0] + 'px'; wv.style.top = p[1] + 'px';
+      burstEl.appendChild(wv);
+      for (i = 0; i < 12; i++) {
+        var a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 170;
+        var sz = 14 + Math.random() * 18;
+        var st = document.createElement('div');
+        st.className = 'star';
+        st.style.left = (p[0] - sz / 2) + 'px'; st.style.top = (p[1] - sz / 2) + 'px';
+        st.style.width = st.style.height = sz + 'px';
+        st.style.setProperty('--dx', Math.cos(a) * d + 'px');
+        st.style.setProperty('--dy', Math.sin(a) * d + 'px');
+        st.style.animationDelay = (Math.random() * 0.2) + 's';
+        burstEl.appendChild(st);
+      }
+    });
+    for (k = 0; k < 18; k++) {
+      var tw = document.createElement('div'), s2 = 12 + Math.random() * 16;
+      var x = Math.random() * w, y = Math.random() * h;
+      if (Math.random() < 0.5) x = Math.random() < 0.5 ? Math.random() * w * 0.12 : w - Math.random() * w * 0.12;
+      else y = Math.random() < 0.5 ? Math.random() * h * 0.12 : h - Math.random() * h * 0.12;
+      tw.className = 'twinkle';
+      tw.style.left = x + 'px'; tw.style.top = y + 'px';
+      tw.style.width = tw.style.height = s2 + 'px';
+      tw.style.animationDelay = (Math.random() * 1.3) + 's';
+      burstEl.appendChild(tw);
+    }
+  }
+
   /* ---------- เล่นเอฟเฟกต์ ---------- */
   function play() {
     var now = Date.now();
@@ -144,6 +273,7 @@
 
     fx.classList.remove('on');
     void fx.offsetWidth;                  // บังคับ reflow เพื่อเริ่มอนิเมชันใหม่
+    burst();
     fx.classList.add('on');
 
     // ภาพขึ้นทุกครั้งที่ตีโดน ส่วนเสียงเล่นห่างกันอย่างน้อย 0.7 วิ กันเสียงซ้อนกันรัว
