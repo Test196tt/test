@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Dragon Hit Effect</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  /* หน้านี้เป็น overlay โปร่งใสของ CEF ไม่บังการกดของผู้เล่น */
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: transparent;
+    pointer-events: none;
+    user-select: none; -webkit-user-select: none;
+  }
+
+  #fx { position: fixed; inset: 0; opacity: 0; }
+
+  /* ขอบจอสีเขียว */
+  #edge {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at center, rgba(0,0,0,0) 50%, rgba(60,220,90,.5) 80%, rgba(0,170,50,.8) 100%);
+    box-shadow: inset 0 0 90px 30px rgba(40,230,90,.75), inset 0 0 200px 60px rgba(150,255,120,.4);
+  }
+
+  /* หัวมังกร SVG ที่มุมจอทั้ง 4 */
+  .drg {
+    position: absolute; width: 130px; height: 130px;
+    transform: rotate(var(--r));
+    filter: drop-shadow(0 0 10px rgba(30,220,80,.95));
+  }
+  #c1 { top: 12px;    left: 12px;  --r: -12deg; }
+  #c2 { top: 12px;    right: 12px; --r: 12deg; }
+  #c3 { bottom: 12px; left: 12px;  --r: 12deg; }
+  #c4 { bottom: 12px; right: 12px; --r: -12deg; }
+
+
+  /* แฟลชตอนตีโดน */
+  #flash {
+    position: absolute; inset: 0; opacity: 0;
+    background: radial-gradient(circle at center, rgba(230,255,230,.85), rgba(60,220,90,.55) 55%, rgba(0,160,40,0) 85%);
+  }
+
+  /* รอยกรงเล็บ */
+  #claw {
+    position: absolute; left: 50%; top: 50%;
+    width: 55vmin; height: 55vmin; margin: -27.5vmin 0 0 -27.5vmin;
+    transform: rotate(-8deg); opacity: 0;
+    filter: drop-shadow(0 0 8px rgba(0,200,60,.95)) drop-shadow(0 0 20px rgba(80,255,120,.8));
+  }
+  #claw path { fill: none; stroke: #d8ffd0; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+
+  /* อนุภาค / คลื่น / ดาวระยิบ */
+  #burst { position: absolute; inset: 0; overflow: hidden; }
+  .star {
+    position: absolute; left: 0; top: 0;
+    background: radial-gradient(circle, #eaffd8 0%, #6fe87f 55%, #0aa83a 100%);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    filter: drop-shadow(0 0 6px rgba(30,220,80,.9));
+    opacity: 0;
+    animation: fly .95s ease-out forwards;
+  }
+  .wave {
+    position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px;
+    border-radius: 50%; border: 5px solid rgba(80,240,110,.95);
+    box-shadow: 0 0 16px rgba(30,220,80,.9);
+    opacity: 0; animation: wave .8s ease-out forwards;
+  }
+  .ember {
+    position: absolute; bottom: -20px; border-radius: 50%;
+    background: radial-gradient(circle, #eaffc0 0%, #4fe070 55%, rgba(0,160,40,0) 100%);
+    opacity: 0; animation: rise 1.6s ease-out forwards;
+  }
+  .twinkle {
+    position: absolute; background: #c8ffc0;
+    clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+    filter: drop-shadow(0 0 5px rgba(30,220,80,1));
+    opacity: 0; animation: twinkle .7s ease-in-out 2 forwards;
+  }
+
+  /* เล่นตอนมี class "on" (ตัด class แล้วใส่ใหม่เพื่อเริ่มอนิเมชันใหม่ทุกครั้งที่ตีโดน) */
+  #fx.on { animation: fxlife 2.4s ease-out forwards, shake .55s linear 1; }
+  #fx.on #flash { animation: flash .45s ease-out 1; }
+  #fx.on #claw { animation: clawfade 1.2s ease-out .05s 1 forwards; }
+  #fx.on #claw path { animation: slash .3s ease-out forwards; }
+  #fx.on #claw path:nth-child(2) { animation-delay: .08s; }
+  #fx.on #claw path:nth-child(3) { animation-delay: .16s; }
+  #fx.on #edge { animation: pulse .5s ease-in-out 5; }
+  #fx.on .drg { animation: popin .35s cubic-bezier(.2,1.7,.4,1) both, pat .35s ease-in-out .35s 6; }
+
+  @keyframes fxlife {
+    0%   { opacity: 0; }
+    8%   { opacity: 1; }
+    70%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes pulse {
+    0%, 100% { filter: brightness(1); }
+    50%      { filter: brightness(1.4) saturate(1.2); }
+  }
+  @keyframes pat {
+    0%, 100% { transform: rotate(var(--r)) scale(1); }
+    50%      { transform: rotate(calc(var(--r) + 8deg)) scale(1.2); }
+  }
+  @keyframes popin {
+    0%   { transform: rotate(var(--r)) scale(0); }
+    100% { transform: rotate(var(--r)) scale(1); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translate(0,0); }
+    15% { transform: translate(-9px, 5px); }
+    30% { transform: translate(8px, -6px); }
+    45% { transform: translate(-6px, -5px); }
+    60% { transform: translate(6px, 6px); }
+    80% { transform: translate(-3px, 2px); }
+  }
+  @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes slash { to { stroke-dashoffset: 0; } }
+  @keyframes clawfade { 0% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes fly {
+    0%   { opacity: 1; transform: translate(0,0) scale(.3) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(200deg); }
+  }
+  @keyframes wave {
+    0%   { opacity: 1; transform: scale(.4); }
+    100% { opacity: 0; transform: scale(7); }
+  }
+  @keyframes rise {
+    0%   { opacity: 0; transform: translate(0,0) scale(.6); }
+    15%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--dx), -60vh) scale(1.2); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); }
+    50%      { opacity: 1; transform: scale(1) rotate(45deg); }
+  }
+</style>
+</head>
+<body>
+  <div id="fx">
+    <div id="edge"></div>
+    <div id="flash"></div>
+    <svg id="claw" viewBox="0 0 200 200" aria-hidden="true">
+      <path pathLength="1" d="M45 15 L105 185"/>
+      <path pathLength="1" d="M95 5 L155 175"/>
+      <path pathLength="1" d="M145 -5 L205 165"/>
+    </svg>
+    <div id="burst"></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <g id="dragonface" stroke="#042a10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M30 34 Q8 22 4 -2 Q30 4 42 24 Z" fill="#ffe2a8"/>
+          <path d="M70 34 Q92 22 96 -2 Q70 4 58 24 Z" fill="#ffe2a8"/>
+          <polygon points="4,52 18,44 16,62" fill="#13803a"/>
+          <polygon points="96,52 82,44 84,62" fill="#13803a"/>
+          <path d="M50 18 L44 32 L56 32 Z M36 24 L33 36 L43 33 Z M64 24 L67 36 L57 33 Z" fill="#9be84a"/>
+          <ellipse cx="50" cy="52" rx="35" ry="31" fill="#22b24c"/>
+          <path d="M26 74 Q50 100 74 74 Q70 58 50 58 Q30 58 26 74 Z" fill="#4fd36a"/>
+          <path d="M34 80 Q50 88 66 80" fill="none" stroke-width="2.5"/>
+          <polygon points="38,80 42,87 45,82 M55,82 58,87 62,80" fill="#fff" stroke-width="1.8"/>
+          <ellipse cx="43" cy="70" rx="3" ry="4" fill="#032210" stroke="none"/>
+          <ellipse cx="57" cy="70" rx="3" ry="4" fill="#032210" stroke="none"/>
+          <path d="M20 44 L44 54 L42 62 L24 56 Z" fill="#ffd21f"/>
+          <path d="M80 44 L56 54 L58 62 L76 56 Z" fill="#ffd21f"/>
+          <ellipse cx="35" cy="57" rx="2" ry="5" fill="#0a1a00" stroke="none" transform="rotate(20 35 57)"/>
+          <ellipse cx="65" cy="57" rx="2" ry="5" fill="#0a1a00" stroke="none" transform="rotate(-20 65 57)"/>
+          <path d="M18 40 L46 50 M82 40 L54 50" fill="none" stroke-width="4"/>
+          <path d="M30 34 Q36 40 44 38 M70 34 Q64 40 56 38" fill="none" stroke="#0f6a2c" stroke-width="2"/>
+        </g>
+      </defs>
+    </svg>
+    <div class="drg" id="c1"><svg viewBox="0 0 100 100" aria-hidden="true">
+        <use href="#dragonface"/>
+      </svg></div>
+    <div class="drg" id="c2"><svg viewBox="0 0 100 100" aria-hidden="true">
+        <use href="#dragonface"/>
+      </svg></div>
+    <div class="drg" id="c3"><svg viewBox="0 0 100 100" aria-hidden="true">
+        <use href="#dragonface"/>
+      </svg></div>
+    <div class="drg" id="c4"><svg viewBox="0 0 100 100" aria-hidden="true">
+        <use href="#dragonface"/>
+      </svg></div>
+  </div>
+
+<script>
+(function () {
+  var fx = document.getElementById('fx');
+  var lastRun = 0;
+  var lastSound = 0;
+
+  /* ---------- เสียงแมวร้อง: สังเคราะห์ด้วย WebAudio (ไม่ต้องใช้ไฟล์เสียง) ---------- */
+  var ctx = null;
+  function getCtx() {
+    try {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch (e) { ctx = null; }
+    return ctx;
+  }
+
+  function roarSound() {
+    var c2 = getCtx();
+    if (!c2) return;
+    var t = c2.currentTime + 0.02, dur = 0.95;
+
+    var master = c2.createGain();
+    master.gain.value = 0.5;
+    master.connect(c2.destination);
+
+    // เสียงทุ้มคำราม: ซอว์ 2 ตัว เหลื่อมกันเล็กน้อย ไต่ขึ้นแล้วลง
+    var lp = c2.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(500, t);
+    lp.frequency.exponentialRampToValueAtTime(1400, t + 0.2);
+    lp.frequency.exponentialRampToValueAtTime(300, t + dur);
+    lp.Q.value = 3;
+
+    var g = c2.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(1, t + 0.08);
+    g.gain.setValueAtTime(1, t + dur - 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+    var lfo = c2.createOscillator(), lfoG = c2.createGain();
+    lfo.frequency.value = 32; lfoG.gain.value = 0.5;
+    var am = c2.createGain(); am.gain.value = 0.6;
+    lfo.connect(lfoG); lfoG.connect(am.gain);
+
+    [0, 7].forEach(function (det) {
+      var o = c2.createOscillator();
+      o.type = 'sawtooth';
+      o.detune.value = det;
+      o.frequency.setValueAtTime(75, t);
+      o.frequency.exponentialRampToValueAtTime(150, t + 0.18);
+      o.frequency.exponentialRampToValueAtTime(55, t + dur);
+      o.connect(lp);
+      o.start(t); o.stop(t + dur + 0.02);
+    });
+
+    // เสียงลมหายใจไฟ (noise)
+    var nb = c2.createBuffer(1, Math.floor(c2.sampleRate * dur), c2.sampleRate), d = nb.getChannelData(0);
+    for (var n = 0; n < d.length; n++) d[n] = Math.random() * 2 - 1;
+    var ns = c2.createBufferSource(); ns.buffer = nb;
+    var nf = c2.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 900; nf.Q.value = 0.7;
+    var ng = c2.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.exponentialRampToValueAtTime(0.5, t + 0.1);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    ns.connect(nf); nf.connect(ng); ng.connect(master);
+    ns.start(t);
+
+    lp.connect(g); g.connect(am); am.connect(master);
+    lfo.start(t); lfo.stop(t + dur + 0.02);
+  }
+
+  var burstEl = document.getElementById('burst');
+
+  /* ---------- ดาวพุ่ง + คลื่น + ดาวระยิบ ---------- */
+  function burst() {
+    burstEl.innerHTML = '';
+    var w = window.innerWidth, h = window.innerHeight, i, k;
+    var corners = [[75, 75], [w - 75, 75], [75, h - 75], [w - 75, h - 75]];
+    corners.forEach(function (p) {
+      var wv = document.createElement('div');
+      wv.className = 'wave';
+      wv.style.left = p[0] + 'px'; wv.style.top = p[1] + 'px';
+      burstEl.appendChild(wv);
+      for (i = 0; i < 12; i++) {
+        var a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 170;
+        var sz = 14 + Math.random() * 18;
+        var st = document.createElement('div');
+        st.className = 'star';
+        st.style.left = (p[0] - sz / 2) + 'px'; st.style.top = (p[1] - sz / 2) + 'px';
+        st.style.width = st.style.height = sz + 'px';
+        st.style.setProperty('--dx', Math.cos(a) * d + 'px');
+        st.style.setProperty('--dy', Math.sin(a) * d + 'px');
+        st.style.animationDelay = (Math.random() * 0.2) + 's';
+        burstEl.appendChild(st);
+      }
+    });
+    for (k = 0; k < 40; k++) {
+      var em = document.createElement('div'), es = 6 + Math.random() * 12;
+      em.className = 'ember';
+      em.style.left = (Math.random() * w) + 'px';
+      em.style.width = em.style.height = es + 'px';
+      em.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+      em.style.animationDelay = (Math.random() * 0.9) + 's';
+      burstEl.appendChild(em);
+    }
+    for (k = 0; k < 18; k++) {
+      var tw = document.createElement('div'), s2 = 12 + Math.random() * 16;
+      var x = Math.random() * w, y = Math.random() * h;
+      if (Math.random() < 0.5) x = Math.random() < 0.5 ? Math.random() * w * 0.12 : w - Math.random() * w * 0.12;
+      else y = Math.random() < 0.5 ? Math.random() * h * 0.12 : h - Math.random() * h * 0.12;
+      tw.className = 'twinkle';
+      tw.style.left = x + 'px'; tw.style.top = y + 'px';
+      tw.style.width = tw.style.height = s2 + 'px';
+      tw.style.animationDelay = (Math.random() * 1.3) + 's';
+      burstEl.appendChild(tw);
+    }
+  }
+
+  /* ---------- เล่นเอฟเฟกต์ ---------- */
+  function play() {
+    var now = Date.now();
+    if (now - lastRun < 80) return;      // กันเรียกซ้ำจากหลายช่องทางพร้อมกัน (event + visibility)
+    lastRun = now;
+
+    fx.classList.remove('on');
+    void fx.offsetWidth;                  // บังคับ reflow เพื่อเริ่มอนิเมชันใหม่
+    burst();
+    fx.classList.add('on');
+
+    // ภาพขึ้นทุกครั้งที่ตีโดน ส่วนเสียงเล่นห่างกันอย่างน้อย 0.7 วิ กันเสียงซ้อนกันรัว
+    if (now - lastSound > 700) {
+      lastSound = now;
+      roarSound();
+    }
+  }
+  window.dragonPlay = play;                  // ไว้ทดสอบในเบราว์เซอร์: เปิดคอนโซลแล้วพิมพ์ dragonPlay()
+
+  /* ---------- รับ event "dragon:hit" จากเซิร์ฟเวอร์ ----------
+     ใช้วิธีรับ event เหมือนกับ joker.html ถ้าหน้าอื่นของคุณใช้ชื่อฟังก์ชันอื่น ให้แก้ตรงนี้ให้เหมือนกัน */
+  try {
+    if (window.cef && typeof window.cef.on === 'function') window.cef.on('dragon:hit', play);
+  } catch (e) {}
+
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (_) {} }
+    if (d === 'dragon:hit' || (d && (d.event === 'dragon:hit' || d.name === 'dragon:hit' || d.eventName === 'dragon:hit'))) play();
+  });
+
+  // เบราว์เซอร์ถูกโชว์ขึ้นมา (Cef_Hide false) -> เล่นเลย กรณีไคลเอนต์ไม่ส่ง event เข้าหน้า
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) play();
+  });
+})();
+</script>
+</body>
+</html>
