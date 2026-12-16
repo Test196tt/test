@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>แต่งตัว</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:rgba(14,16,22,.82); --card:rgba(255,255,255,.06); --card-h:rgba(255,255,255,.12);
+    --line:rgba(255,255,255,.12); --txt:#f2f4f8; --mut:#9aa3b2; --acc:#ff8a3d; --ok:#35d07f; --bad:#ff5a5a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none}
+  html,body{width:100%;height:100%;background:transparent;overflow:hidden;
+    font-family:"Sarabun","Noto Sans Thai","Segoe UI",Tahoma,sans-serif;color:var(--txt)}
+  #stage{position:fixed;inset:0;cursor:grab}
+  #stage.drag{cursor:grabbing}
+
+  .panel{position:fixed;top:50%;right:3vw;transform:translateY(-50%);width:min(390px,92vw);max-height:92vh;
+    display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:16px;
+    backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(0,0,0,.45);overflow:hidden}
+  header{padding:16px 18px 10px;display:flex;align-items:center;justify-content:space-between}
+  header h1{font-size:20px;letter-spacing:.3px}
+  header h1 small{display:block;font-size:12px;color:var(--mut);font-weight:400;margin-top:2px}
+  .money{font-weight:700;color:var(--ok);font-size:16px}
+  .x{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer;font-size:16px}
+  .x:hover{background:var(--bad)}
+
+  nav{display:flex;gap:5px;padding:0 14px 10px}
+  nav button{flex:1;padding:8px 2px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+    color:var(--mut);cursor:pointer;font:inherit;font-size:12.5px;white-space:nowrap}
+  nav button.on{background:var(--acc);border-color:var(--acc);color:#1b1206;font-weight:700}
+
+  .body{padding:4px 18px 14px;overflow-y:auto;min-height:150px}
+  .tab{display:none}.tab.on{display:block}
+
+  .row{margin-bottom:16px}
+  .row label{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px}
+  .row label b{color:var(--txt)}
+  .sel{display:flex;align-items:center;gap:8px}
+  .sel button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+    color:var(--txt);font-size:18px;cursor:pointer}
+  .sel button:hover{background:var(--card-h)}
+  .sel .val{flex:1;height:38px;display:flex;align-items:center;justify-content:center;border-radius:10px;
+    background:var(--card);border:1px solid var(--line);font-size:14px;text-align:center;padding:0 6px}
+  .price{font-size:12px;color:var(--acc);text-align:right;margin-top:4px;min-height:16px}
+  .price.own{color:var(--ok)}
+
+  .swatches{display:flex;flex-wrap:wrap;gap:8px}
+  .sw{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline:1px solid var(--line)}
+  .sw.on{border-color:#fff;transform:scale(1.12)}
+  .sw.def{background:repeating-linear-gradient(45deg,#555,#555 4px,#777 4px,#777 8px)}
+
+  .out{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 12px;margin-bottom:8px;
+    background:var(--card);border:1px solid var(--line);border-radius:11px}
+  .out .t{font-size:14px}.out .t small{display:block;color:var(--mut);font-size:12px;margin-top:2px;line-height:1.4}
+  .out .b{display:flex;gap:6px}
+  .out .b button{padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card-h);color:var(--txt);cursor:pointer;font:inherit;font-size:12px}
+  .out .b button:hover{background:var(--acc);color:#1b1206}
+  .out .b button.del:hover{background:var(--bad);color:#fff}
+  .hint{font-size:12px;color:var(--mut);margin:2px 0 10px;line-height:1.5}
+  .empty{font-size:13px;color:var(--mut);padding:16px 4px;text-align:center}
+
+  footer{padding:12px 18px 16px;border-top:1px solid var(--line);background:rgba(0,0,0,.18)}
+  .sum{display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px}
+  .sum b{color:var(--acc);font-size:16px}
+  .btns{display:flex;gap:8px}
+  .btns button{flex:1;padding:11px;border-radius:10px;border:0;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+  #buy{background:var(--ok);color:#06210f}#buy:disabled{opacity:.35;cursor:default}
+  #cancel{background:var(--card-h);color:var(--txt)}
+
+  .rot{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);display:flex;gap:10px;align-items:center;
+    background:var(--bg);border:1px solid var(--line);border-radius:30px;padding:8px 12px;backdrop-filter:blur(8px)}
+  .rot button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:20px;cursor:pointer}
+  .rot button:hover{background:var(--acc);color:#1b1206}
+  .rot span{font-size:12px;color:var(--mut);padding:0 6px}
+
+  #toast{position:fixed;left:50%;top:7vh;transform:translate(-50%,-20px);opacity:0;padding:10px 20px;border-radius:30px;
+    background:var(--bg);border:1px solid var(--line);font-size:14px;transition:.25s;pointer-events:none}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast.ok{border-color:var(--ok);color:var(--ok)}#toast.bad{border-color:var(--bad);color:var(--bad)}
+  #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:15px;
+    background:rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="loading">กำลังโหลด...</div>
+
+<div class="panel" id="panel" style="display:none">
+  <header>
+    <h1>แต่งตัว<small>ผม • เสื้อ • กางเกง • รองเท้า</small></h1>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div class="money" id="money">$0</div>
+      <button class="x" id="closeBtn" title="ปิด (Esc)">✕</button>
+    </div>
+  </header>
+
+  <nav id="tabs">
+    <button data-t="0" class="on">ผม</button>
+    <button data-t="1">เสื้อ</button>
+    <button data-t="2">กางเกง</button>
+    <button data-t="3">รองเท้า</button>
+    <button data-t="4">ชุดของฉัน</button>
+  </nav>
+
+  <div class="body">
+    <div class="tab on" id="tab-0">
+      <div class="row" data-cat="0"></div>
+      <div class="row">
+        <label><span>สีผม</span><b id="colName">-</b></label>
+        <div class="swatches" id="swatches"></div>
+        <div class="price own">เปลี่ยนสีผมฟรี</div>
+      </div>
+    </div>
+    <div class="tab" id="tab-1"><div class="row" data-cat="1"></div></div>
+    <div class="tab" id="tab-2"><div class="row" data-cat="2"></div></div>
+    <div class="tab" id="tab-3"><div class="row" data-cat="3"></div></div>
+
+    <div class="tab" id="tab-4">
+      <p class="hint">บันทึกได้เฉพาะชุดที่ซื้อ/ยืนยันแล้ว สวมชุดที่บันทึกไว้ไม่ต้องเสียเงินซ้ำ</p>
+      <div id="outfits"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="sum"><span>ราคารวมที่ต้องจ่าย</span><b id="total">$0</b></div>
+    <div class="btns"><button id="cancel">ยกเลิก</button><button id="buy" disabled>ยืนยัน / ซื้อ</button></div>
+  </footer>
+</div>
+
+<div class="rot" id="rot" style="display:none">
+  <button id="rl" title="หมุนซ้าย">⟲</button><span>หมุนตัวละคร (ลากเมาส์ได้)</span><button id="rr" title="หมุนขวา">⟳</button>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ---------- ตัวจำลอง cef (ไว้เปิดเทสต์หน้าในเบราว์เซอร์ปกติ) ---------- */
+if (typeof window.cef === 'undefined') {
+  const L = {};
+  window.cef = { on:(n,f)=>{L[n]=f}, emit:(n,...a)=>console.log('[cef.emit]',n,...a), hide:()=>{}, _fire:(n,...a)=>L[n]&&L[n](...a) };
+  setTimeout(()=>{
+    cef._fire('wd:cat',0,'101,102,103,104','500,500,500,500');
+    cef._fire('wd:cat',1,'201,202','1500,1800');
+    cef._fire('wd:cat',2,'301','1200');
+    cef._fire('wd:cat',3,'','');
+    cef._fire('wd:init',0,0,0,0,0,50000,5);
+    cef._fire('wd:outfits','1:2:3:1:0:0;0:0:0:0:0:0;0:0:0:0:0:0;0:0:0:0:0:0;0:0:0:0:0:0');
+  },300);
+}
+
+/* ---------- ชื่อภาษาไทย (ฝั่งเซิร์ฟส่งเฉพาะเลข id) ---------- */
+const CATS = [
+  {n:'ทรงผม',  lab:'ทรงผม'},
+  {n:'เสื้อ',    lab:'เสื้อ'},
+  {n:'กางเกง',  lab:'กางเกง'},
+  {n:'รองเท้า', lab:'รองเท้า'}
+];
+// ใส่ชื่อของแต่ละ id ได้ที่นี่ (ไม่ใส่ = โชว์ "ชื่อหมวด แบบที่ N")  ต้องตรงกับ id ในตาราง gWdItemDef
+const NAMES = {
+  101:'ผมแอฟโฟร 1', 102:'ผมแอฟโฟร 2', 103:'ทรงผม 3', 104:'ทรงผมตัวตลก'
+  // 201:'เสื้อยืดขาว', 301:'ยีนส์ขายาว', 401:'รองเท้าผ้าใบ'
+};
+const COLORS = [ // ต้องเรียงตรงกับ gWdColorDef
+  {n:'สีเดิม',c:null},{n:'ดำ',c:'#1c1c1c'},{n:'น้ำตาลเข้ม',c:'#5a3825'},{n:'บลอนด์',c:'#d9b35b'},{n:'แดงเข้ม',c:'#a52a2a'},
+  {n:'ขาว',c:'#e8e8e8'},{n:'น้ำเงิน',c:'#2f5bff'},{n:'ชมพู',c:'#ff5fa2'},{n:'เขียว',c:'#2ecc71'}
+];
+
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + Number(n).toLocaleString('en-US');
+function emit(name, payload){ try{ cef.emit(name, payload===undefined?'':String(payload)); }catch(e){} }
+
+// idx ของแต่ละหมวด: 0 = ไม่ใส่, 1..n = ชิ้นในเมนู
+const S = { cats:[{ids:[],prices:[]},{ids:[],prices:[]},{ids:[],prices:[]},{ids:[],prices:[]}],
+            cur:[0,0,0,0], pv:[0,0,0,0], col:0, pvCol:0, money:0, maxOut:5, outfits:[], tab:0 };
+
+function itemName(c, idx){
+  if (idx <= 0) return 'ไม่ใส่';
+  const id = S.cats[c].ids[idx-1];
+  return NAMES[id] || (CATS[c].lab + ' แบบที่ ' + idx);
+}
+function toast(msg, ok){
+  const t = $('toast'); t.textContent = msg; t.className = 'show ' + (ok?'ok':'bad');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.className='', 2200);
+}
+
+/* ---------- ราคา ---------- */
+function cost(){
+  let c = 0;
+  for (let k=0;k<4;k++) if (S.pv[k] !== S.cur[k] && S.pv[k] > 0) c += S.cats[k].prices[S.pv[k]-1] || 0;
+  return c;
+}
+function changed(){ return S.pvCol !== S.col || S.pv.some((v,k)=>v!==S.cur[k]); }
+
+/* ---------- วาดหน้าจอ ---------- */
+function renderCatRow(c){
+  const row = document.querySelector('.row[data-cat="'+c+'"]'); const n = S.cats[c].ids.length;
+  if (!n){ row.innerHTML = '<div class="empty">ยังไม่มี'+CATS[c].n+'ในร้าน</div>'; return; }
+  const pv = S.pv[c]; let ptxt = '', pcls = 'price';
+  if (pv === S.cur[c]) { ptxt = pv>0 ? 'ใส่อยู่ตอนนี้' : ''; pcls='price own'; }
+  else if (pv === 0)   { ptxt = 'ถอดออก ฟรี'; pcls='price own'; }
+  else                 { ptxt = fmt(S.cats[c].prices[pv-1]||0); }
+  row.innerHTML =
+    '<label><span>'+CATS[c].n+'</span><b>'+pv+' / '+n+'</b></label>'+
+    '<div class="sel"><button data-c="'+c+'" data-d="-1">◀</button><div class="val">'+itemName(c,pv)+'</div><button data-c="'+c+'" data-d="1">▶</button></div>'+
+    '<div class="'+pcls+'">'+ptxt+'</div>';
+  row.querySelectorAll('button').forEach(b=> b.onclick = ()=>step(+b.dataset.c, +b.dataset.d));
+}
+function render(){
+  $('money').textContent = fmt(S.money);
+  for (let c=0;c<4;c++) renderCatRow(c);
+  $('colName').textContent = COLORS[S.pvCol] ? COLORS[S.pvCol].n : '-';
+  document.querySelectorAll('.sw').forEach((el,i)=>el.classList.toggle('on', i===S.pvCol));
+  const t = cost();
+  $('total').textContent = fmt(t);
+  $('total').style.color = t > S.money ? 'var(--bad)' : 'var(--acc)';
+  $('buy').disabled = !changed();
+}
+function renderOutfits(){
+  const box = $('outfits'); box.innerHTML = '';
+  for (let i=0;i<S.maxOut;i++){
+    const o = S.outfits[i] || {used:0,h:0,hc:0,s:0,p:0,f:0};
+    const desc = o.used
+      ? ('ผม: '+itemName(0,o.h)+' • เสื้อ: '+itemName(1,o.s)+' • กางเกง: '+itemName(2,o.p)+' • รองเท้า: '+itemName(3,o.f))
+      : 'ว่าง';
+    const d = document.createElement('div'); d.className='out';
+    d.innerHTML = '<div class="t">ชุดที่ '+(i+1)+'<small>'+desc+'</small></div><div class="b"></div>';
+    const b = d.querySelector('.b');
+    const mk = (txt,cls,fn)=>{ const x=document.createElement('button'); x.textContent=txt; if(cls)x.className=cls; x.onclick=fn; b.appendChild(x); };
+    mk('บันทึก','',()=>emit('wd:save', i+1));
+    if (o.used){ mk('สวมใส่','',()=>emit('wd:load', i+1)); mk('ลบ','del',()=>emit('wd:delete', i+1)); }
+    box.appendChild(d);
+  }
+}
+
+/* ---------- การกระทำ ---------- */
+function step(c, d){
+  const n = S.cats[c].ids.length; if (!n) return;
+  S.pv[c] = (S.pv[c] + d + (n+1)) % (n+1);          // 0..n วนรอบ
+  emit('wd:preview', c + ',' + S.pv[c]); render();
+}
+COLORS.forEach((c,i)=>{
+  const s = document.createElement('div'); s.className = 'sw' + (c.c?'':' def'); s.title = c.n;
+  if (c.c) s.style.background = c.c;
+  s.onclick = ()=>{ S.pvCol = i; emit('wd:preview', '4,' + i); render(); };
+  $('swatches').appendChild(s);
+});
+
+$('tabs').onclick = e=>{
+  const t = e.target.dataset && e.target.dataset.t; if (t === undefined) return;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.t===t));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x.id==='tab-'+t));
+  S.tab = +t; emit('wd:cam', t === '4' ? 4 : t);     // หมวดไหนกล้องซูมไปที่ส่วนนั้น / ชุดของฉัน = เต็มตัว
+};
+$('buy').onclick = ()=>{ if(!$('buy').disabled) emit('wd:buy'); };
+$('cancel').onclick = $('closeBtn').onclick = ()=>emit('wd:close');
+window.addEventListener('keydown', e=>{ if (e.key==='Escape') emit('wd:close'); });
+window.addEventListener('contextmenu', e=>e.preventDefault());
+
+$('rl').onclick = ()=>emit('wd:rotate', -25);
+$('rr').onclick = ()=>emit('wd:rotate', 25);
+let drag=false, acc=0, lastSend=0;
+$('stage').addEventListener('mousedown', ()=>{drag=true;acc=0;$('stage').classList.add('drag');});
+window.addEventListener('mouseup', ()=>{drag=false;$('stage').classList.remove('drag');});
+window.addEventListener('mousemove', e=>{
+  if(!drag) return; acc += e.movementX; const now = Date.now();
+  if (Math.abs(acc) >= 6 && now - lastSend > 60){ emit('wd:rotate', Math.round(acc*0.6)); acc=0; lastSend=now; }
+});
+
+/* ---------- รับ event จากเซิร์ฟเวอร์ ---------- */
+const csv = s => String(s).split(',').filter(Boolean).map(Number);
+cef.on('wd:cat', (c, ids, prices)=>{ S.cats[+c] = { ids: csv(ids), prices: csv(prices) }; });
+cef.on('wd:init', (h, s, p, f, col, money, maxOut)=>{
+  S.cur = [+h,+s,+p,+f]; S.pv = S.cur.slice();
+  S.col = S.pvCol = +col; S.money = +money; S.maxOut = +maxOut || 5;
+  $('loading').style.display='none'; $('panel').style.display=''; $('rot').style.display='';
+  render(); renderOutfits();
+  emit('wd:cam', S.tab);
+});
+cef.on('wd:outfits', str=>{
+  S.outfits = String(str).split(';').filter(Boolean).map(p=>{
+    const [u,h,hc,s,pp,f] = p.split(':').map(Number); return {used:u,h:h,hc:hc,s:s,p:pp,f:f};
+  });
+  renderOutfits();
+});
+const MSG = {1:['ซื้อสำเร็จ',1],2:['เงินไม่พอ',0],3:['ยังไม่ได้เปลี่ยนอะไร',0],4:['บันทึกชุดแล้ว',1],
+             5:['สวมชุดแล้ว',1],6:['ลบชุดแล้ว',1],7:['ช่องนี้ว่าง',0],8:['กดยืนยัน/ซื้อก่อน แล้วค่อยบันทึกชุด',0]};
+cef.on('wd:toast', (code, money)=>{ S.money = +money; const m = MSG[code]; if (m) toast(m[0], m[1]); render(); });
+
+window.addEventListener('load', ()=> emit('wd:ready'));
+</script>
+</body>
+</html>
