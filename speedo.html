@@ -4,116 +4,89 @@
 <title>Speedo</title>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--g:#1fd01f;--g2:#00a000;--gl:#7dff7d;--dk:#111416}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:transparent;overflow:hidden;font-family:Kanit,"Noto Sans Thai",Tahoma,sans-serif;user-select:none}
-#hud{position:fixed;left:50%;bottom:8px;width:320px;height:125px;margin-left:-160px;transform-origin:50% 100%;transform:scale(var(--k,1))}
+#hud{position:fixed;left:50%;bottom:8px;width:380px;height:130px;margin-left:-190px;transform-origin:50% 100%;transform:scale(var(--k,1))}
 #in{position:absolute;inset:0;opacity:0}
 svg{width:100%;height:100%;overflow:visible}
-.gl,.gr,.gc,#gt{transform-box:fill-box}
-.gl{transform-origin:100% 50%}.gr{transform-origin:0 50%}.gc,#gt{transform-origin:50% 50%}
 #in.on{animation:spIn .45s cubic-bezier(.2,.9,.3,1.1) both}
-#in.off{opacity:1}
-#in.on .gl,#in.on .gr{animation:wl .6s .3s cubic-bezier(.2,.9,.3,1.12) both}
-#in.on .gc{animation:wc .35s .02s cubic-bezier(.2,.9,.3,1.1) both}
-#in.off .gl,#in.off .gr{animation:fold .5s .1s ease-in both}
-#in.off .gc{animation:wco .3s .6s ease-in both}
-@keyframes spIn{from{opacity:0;transform:translateY(40px) scale(.85)}to{opacity:1;transform:none}}
-@keyframes fold{from{opacity:1;transform:none}70%{opacity:1}to{opacity:0;transform:scaleX(.12)}}
-@keyframes wco{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-14px) scale(.8)}}
-@keyframes wl{from{opacity:0;transform:scaleX(.12)}30%{opacity:1}to{opacity:1;transform:none}}
-@keyframes wc{from{opacity:0;transform:translateY(-22px) scale(.8)}to{opacity:1;transform:none}}
-@keyframes pop{0%{transform:scale(1.5)}100%{transform:scale(1)}}
-@keyframes blink{from{opacity:1}to{opacity:.3}}
-#gt.pop{animation:pop .28s ease-out}
-.gs{font:600 8px Kanit,sans-serif;fill:#3a4a3a}.gs.act{fill:var(--gl)}
-.glow{filter:drop-shadow(0 0 4px rgba(31,208,31,.75))}
-.low{animation:blink .6s infinite alternate}
+#in.off{animation:spOut .35s ease-in both}
+@keyframes spIn{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes spOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(40px) scale(.9)}}
+@keyframes pop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes blink{to{opacity:.3}}
+#gt{transform-box:fill-box;transform-origin:50% 50%}#gt.pop{animation:pop .28s ease-out}
+.low{animation:blink .6s infinite alternate}.low .f{fill:#ff4d3d}
+#car{color:#7dff7d}#car.warn{color:#ffc53d}#car.bad{color:#ff4d3d}
 @media(prefers-reduced-motion:reduce){#in,#in *{animation:none!important}#in.on{opacity:1}#in.off{opacity:0}}
 </style></head><body>
 <div id="hud"><div id="in">
-<svg viewBox="0 0 320 125">
+<svg viewBox="0 0 380 130">
  <defs>
-  <linearGradient id="og" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34ff34"/><stop offset="1" stop-color="#0fb00f"/></linearGradient>
-  <linearGradient id="fill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0fb00f"/><stop offset="1" stop-color="#3dff3d"/></linearGradient>
-  <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16c216"/><stop offset="1" stop-color="#0a8a0a"/></linearGradient>
-  <g id="side">
-   <path d="M42 7L96 25V118H48L10 72Z" fill="url(#og)" stroke="url(#og)" stroke-width="2" stroke-linejoin="round"/>
-   <path d="M54 15L92 28H160V101H57L32 69Z" fill="#1d1f21" stroke="#1d1f21" stroke-width="2" stroke-linejoin="round"/>
-   <path d="M50 12L66 18L92 28L96 25L60 12Z" fill="#34ff34"/>
-  </g>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3230"/><stop offset=".35" stop-color="#151a18"/><stop offset="1" stop-color="#090c0a"/></linearGradient>
+  <linearGradient id="wing" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5dff5d"/><stop offset=".5" stop-color="#13b52a"/><stop offset="1" stop-color="#053d10"/></linearGradient>
+  <linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd98a"/><stop offset=".45" stop-color="#1c6b35"/><stop offset="1" stop-color="#0a2e17"/></linearGradient>
+  <linearGradient id="fill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0fb00f"/><stop offset="1" stop-color="#6dff6d"/></linearGradient>
  </defs>
-
- <g class="gl">
-  <use href="#side"/>
-  <path id="sL" d="M96 118H48L10 72L42 7L96 25" pathLength="1000" fill="none" stroke="#c8ffc8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 2000" style="display:none"/>
-  <text id="sp" class="glow" x="72" y="78" text-anchor="middle" fill="#2cff2c" style="font:700 30px Kanit,sans-serif">0</text>
-  <text x="72" y="88" text-anchor="middle" fill="#fff" style="font:700 6.5px Kanit,sans-serif;letter-spacing:.8px">KM/H</text>
-  <g id="hb">
-   <rect x="46" y="92" width="44" height="4" rx="2" fill="#0b0d0e" stroke="#2a332a" stroke-width=".6"/>
-   <rect id="bH" x="46" y="92.8" width="44" height="2.4" rx="1.2" fill="url(#fill)"/>
-  </g>
+ <path d="M4 126C24 66 46 12 98 4H362Q376 4 376 18V112Q376 126 362 126Z" fill="url(#bg)" stroke="#3b4641" stroke-width="2" opacity=".96"/>
+ <path d="M9 122C28 68 50 18 98 9H362Q371 9 371 18V25H150C108 36 84 62 72 122Z" fill="url(#wing)" opacity=".28"/>
+ <clipPath id="sc"><rect id="spd" x="0" y="0" width="0" height="130"/></clipPath>
+ <path d="M9 122C28 68 50 18 98 9H362Q371 9 371 18V25H150C108 36 84 62 72 122Z" fill="url(#wing)" clip-path="url(#sc)"/>
+ <path d="M20 112C40 92 66 56 96 22C78 62 58 96 20 112Z" fill="#efffef" opacity=".9"/>
+ <path d="M106 36H278Q290 36 288 48L282 84Q280 96 268 96H90Q78 96 82 84C88 64 94 36 106 36Z" fill="url(#scr)" stroke="#000" stroke-width="4"/>
+ <path d="M108 40H276Q284 40 283 48L282 56C220 52 150 58 92 68C97 52 100 40 108 40Z" fill="#fff" opacity=".13"/>
+ <text id="gt" x="166" y="84" text-anchor="middle" fill="#e6ffe9" opacity=".8" style="font:500 50px Kanit,sans-serif">N</text>
+ <text id="sp" x="248" y="73" text-anchor="middle" fill="#fff" style="font:600 25px Kanit,sans-serif">0</text>
+ <text x="248" y="86" text-anchor="middle" fill="#a8f5b4" style="font:500 8px Kanit,sans-serif">km/h</text>
+ <g id="hb">
+  <rect x="86" y="103" width="30" height="15" rx="3" fill="#232a27" stroke="#46534c"/>
+  <path class="f" transform="translate(-91 0)" d="M184 118v-14q0-2 2-2h7q2 0 2 2v14zM186 105v4h5v-4zM196 106l4 3v7a1.5 1.5 0 0 1-3 0v-4h-1v-2h3v6h0v-6z" fill="#e6ffe9" fill-rule="evenodd"/>
+  <rect x="122" y="108" width="50" height="5" rx="2.5" fill="#000" stroke="#46534c" stroke-width=".6"/>
+  <rect id="bH" class="f" x="122" y="108.8" width="50" height="3.4" rx="1.7" fill="url(#fill)"/>
  </g>
-
- <g class="gr">
-  <g transform="translate(320 0) scale(-1 1)">
-   <use href="#side"/>
-   <path id="sR" d="M96 118H48L10 72L42 7L96 25" pathLength="1000" fill="none" stroke="#c8ffc8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 2000" style="display:none"/>
-  </g>
-  <circle cx="221" cy="68" r="1.1" fill="#9fffa0"/><circle cx="279" cy="68" r="1.1" fill="#9fffa0"/>
-  <text class="gs" data-g="R" x="232" y="72" text-anchor="middle">R</text>
-  <text id="gt" class="glow" x="250" y="78" text-anchor="middle" fill="#2cff2c" style="font:700 30px Kanit,sans-serif">N</text>
-  <text class="gs" data-g="D" x="268" y="72" text-anchor="middle">D</text>
-  <text x="250" y="88" text-anchor="middle" fill="#fff" style="font:700 6.5px Kanit,sans-serif;letter-spacing:.8px">GEAR</text>
-  <g id="fb">
-   <rect x="230" y="92" width="44" height="4" rx="2" fill="#0b0d0e" stroke="#2a332a" stroke-width=".6"/>
-   <rect id="bF" x="230" y="92.8" width="44" height="2.4" rx="1.2" fill="url(#fill)"/>
-  </g>
+ <g id="fb">
+  <path class="f" transform="translate(92 0)" d="M92 108h4l2-2h7l3 3h3v-2h2v9h-2v-2h-3l-2 3h-9l-3-3h-2z" fill="#9dffa8"/>
+  <rect x="206" y="108" width="50" height="5" rx="2.5" fill="#000" stroke="#46534c" stroke-width=".6"/>
+  <rect id="bF" class="f" x="206" y="108.8" width="50" height="3.4" rx="1.7" fill="url(#fill)"/>
  </g>
-
- <g class="gc">
-  <path d="M130 20H190L194 26H126Z" fill="#1d1f21" stroke="#1d1f21" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M129 42L97 93M191 42L223 93" stroke="#2cff2c" stroke-width="2.2" stroke-linecap="round"/>
-  <text x="160" y="37" text-anchor="middle" fill="#2cff2c" style="font:700 7px Kanit,sans-serif;letter-spacing:.8px">BUNNING TOWN</text>
-  <path d="M98 118V100Q102 80 128 74Q160 64 192 74Q218 80 222 100V118Z" fill="url(#cg)"/>
-  <g>
-   <path d="M144 58H176Q180 58 181 63L184 73H136L139 63Q140 58 144 58Z" fill="#e8ecef"/>
-   <path d="M146 60H174L178 70H142Z" fill="#2a3036"/>
-   <path d="M131 72H189Q192 72 192 76V100Q192 108 186 108H134Q128 108 128 100V76Q128 72 131 72Z" fill="#f4f6f8"/>
-   <rect x="130" y="76" width="60" height="6" fill="#cfd6dc"/>
-   <rect x="131" y="83" width="58" height="8" rx="2" fill="#c0392b"/>
-   <rect x="131" y="85.5" width="58" height="1.6" fill="#e86a5a"/>
-   <path d="M140 100H180Q178 108 172 108H148Q142 108 140 100Z" fill="#14181b"/>
-  </g>
-  <rect x="105" y="100" width="16" height="14" rx="1.5" fill="#0a5a0a" stroke="#34ff34" stroke-width=".8"/>
-  <rect x="199" y="100" width="16" height="14" rx="1.5" fill="#0a5a0a" stroke="#34ff34" stroke-width=".8"/>
-  <g transform="translate(112.5 107.5)"><path d="M-4.5-5.5H1.5A1 1 0 0 1 2.5-4.5V5H-5.5V-4.5A1 1 0 0 1-4.5-5.5Z" fill="#d8ffd8"/><rect x="-3.6" y="-4.2" width="4.4" height="3.4" rx=".5" fill="#0a5a0a"/><path d="M-6.5 5.8H3.5" stroke="#d8ffd8" stroke-width="1.2" stroke-linecap="round"/><path d="M2.5-3.5L4.6-1.8V3.2a1 1 0 0 0 2 0V-2L5-3.6" fill="none" stroke="#d8ffd8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
-  <g transform="translate(207 107.5)" fill="#d8ffd8"><g transform="rotate(45)"><path d="M-.7-6.3H.7V-.6H-.7Z"/><path d="M-1.1-6.6H1.1L.7-5.6H-.7Z"/><rect x="-1.7" y="-.8" width="3.4" height="6.6" rx="1.2"/></g><g transform="rotate(-45)"><rect x="-1.1" y="-1" width="2.2" height="7" rx="1.1"/><circle cx="0" cy="-3.2" r="2.7"/><rect x="-1" y="-6.6" width="2" height="3.6" fill="#0a5a0a"/></g></g>
+ <rect x="310" y="32" width="40" height="80" rx="7" fill="#0f4a20" stroke="#4ee36a" stroke-width="1.5"/>
+ <clipPath id="cc"><rect id="cr" x="310" y="40" width="40" height="64"/></clipPath>
+ <g id="car" fill="currentColor">
+ <g opacity=".22">
+  <rect x="317" y="40" width="26" height="64" rx="10"/>
+  <path d="M320 58Q330 52 340 58L338 67H322ZM322 86H338L340 94Q330 98 320 94Z" fill="#0a2e17"/>
+  <rect x="322" y="69" width="16" height="15" rx="2" fill="#fff" opacity=".45"/>
+  <path d="M314 60h4v5h-4zM342 60h4v5h-4z"/>
+ </g>
+ <g clip-path="url(#cc)">
+  <rect x="317" y="40" width="26" height="64" rx="10"/>
+  <path d="M320 58Q330 52 340 58L338 67H322ZM322 86H338L340 94Q330 98 320 94Z" fill="#0a2e17"/>
+  <rect x="322" y="69" width="16" height="15" rx="2" fill="#fff" opacity=".45"/>
+  <path d="M314 60h4v5h-4zM342 60h4v5h-4z"/>
+ </g>
  </g>
 </svg></div></div>
 <script>
 const PREVIEW=false;
-const SCALE=.75;  // ขนาด HUD (1 = เดิม, น้อยลง = เล็กลง) ปรับได้
-const BW=44;      // ความยาวหลอด
-const MAXV=200;   // ความเร็วที่ขอบฟ้าสองข้างเต็ม (กม./ชม.) ปรับได้
+const SCALE=.75;  // ขนาด HUD ปรับได้
+const MAXV=200;  // ความเร็วที่หลอดเต็ม (กม./ชม.) ปรับได้
+const BW=50;      // ความยาวหลอด
 const $=id=>document.getElementById(id);
-let curG=0,lrp="",shown=false,K=1,lsp=-1,cur=0,tgt=0,ch=100,cf=100,th=100,tf=100,lh=-1,lf=-1,ls=-1;
-function fit(){K=Math.min(1,innerWidth*.96/320,innerHeight*.4/125)*SCALE;$("hud").style.setProperty("--k",K)}
-function setL(r){const w=Math.max(.1,Math.round(BW*r*10)/10),e=$("bH");e.setAttribute("x",90-w);e.setAttribute("width",w)} // หลอดซ้ายโตจากไอคอน (ขวา) ไปซ้าย
-function setR(r){$("bF").setAttribute("x",230),$("bF").setAttribute("width",Math.max(.1,Math.round(BW*r*10)/10))}                                      // หลอดขวาโตจากไอคอน (ซ้าย) ไปขวา
+let shown=false,cur=0,tgt=0,ch=100,cf=100,th=100,tf=100,lh=-1,lf=-1,ls=-1;
+function fit(){const K=Math.min(1,innerWidth*.96/380,innerHeight*.4/130)*SCALE;$("hud").style.setProperty("--k",K)}
+function setW(id,r){$(id).setAttribute("width",Math.max(.1,Math.round(BW*r*10)/10))}
 function frame(){
  cur+=(tgt-cur)*.16;if(Math.abs(tgt-cur)<.4)cur=tgt;
  const n=Math.round(cur);if(n!==ls){ls=n;$("sp").textContent=n}
- const r=Math.max(0,Math.min(1,cur/MAXV));
- if(r!==lsp){lsp=r;const d=(r*1000).toFixed(1)+" 2000",v=r<.004?"none":"";["sL","sR"].forEach(i=>{const e=$(i);e.style.strokeDasharray=d;e.style.display=v})}
+ const r=Math.max(0,Math.min(1,cur/MAXV));$("spd").setAttribute("width",(r*372).toFixed(1));
  ch+=(th-ch)*.16;if(Math.abs(th-ch)<.3)ch=th;
  cf+=(tf-cf)*.16;if(Math.abs(tf-cf)<.3)cf=tf;
- if(ch!==lh){lh=ch;setL(ch/100)}
- if(cf!==lf){lf=cf;setR(cf/100)}
+ if(ch!==lh){lh=ch;setW("bH",ch/100)}
+ if(cf!==lf){lf=cf;setW("bF",cf/100);const h=cf*.64;$("cr").setAttribute("y",104-h);$("cr").setAttribute("height",h)}
  requestAnimationFrame(frame);
 }
 function gear(g){
- curG=g>0?g:0;const t=g>0?String(g):"N";document.querySelectorAll(".gs").forEach(e=>e.classList.toggle("act",e.dataset.g==(g>0?"D":"N")));
+ const t=g>0?String(g):"N";
  if($("gt").textContent==t)return;
  $("gt").textContent=t;$("gt").classList.remove("pop");void $("gt").getBoundingClientRect();$("gt").classList.add("pop");
 }
@@ -121,9 +94,10 @@ function bar(id,v){
  v=Math.max(0,Math.min(100,v));
  if(id=="hb")th=v;else tf=v;
  $(id).classList.toggle("low",v<15);
+ if(id=="fb"){$("car").classList.toggle("bad",v<15);$("car").classList.toggle("warn",v>=15&&v<50)}
 }
 // รับจากเซิร์ฟเวอร์: speedo:update = [speed, gear, fuel, hp%, show, tires]
-// ขอบฟ้าสองข้าง = วิ่งตามความเร็ว  ซ้าย = ความเร็ว + น้ำมัน (fuel)  ขวา = เกียร์ + สภาพเครื่อง (hp) 
+// ซ้าย = น้ำมัน (fuel)  ขวา = สภาพเครื่อง (hp)  รูปรถเปลี่ยนสีตาม hp
 const VOL=.35;let AC=null; // เสียงเตือน (VOL 0-1, 0 = ปิดเสียง)
 function chime(){
  if(!VOL)return;
