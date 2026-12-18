@@ -12,7 +12,7 @@
   *{box-sizing:border-box;margin:0;padding:0;user-select:none}
   html,body{width:100%;height:100%;background:transparent;overflow:hidden;
     font-family:"Sarabun","Noto Sans Thai","Segoe UI",Tahoma,sans-serif;color:var(--txt)}
-  #stage{position:fixed;inset:0;cursor:grab}
+  #stage{position:fixed;inset:0;cursor:grab;touch-action:none}
   #stage.drag{cursor:grabbing}
 
   .panel{position:fixed;top:50%;right:3vw;transform:translateY(-50%);width:min(390px,92vw);max-height:92vh;
@@ -30,7 +30,8 @@
     color:var(--mut);cursor:pointer;font:inherit;font-size:12.5px;white-space:nowrap}
   nav button.on{background:var(--acc);border-color:var(--acc);color:#1b1206;font-weight:700}
 
-  .body{padding:4px 18px 14px;overflow-y:auto;min-height:150px}
+  .body{padding:4px 18px 14px;overflow-y:auto;min-height:150px;flex:1 1 auto;-webkit-overflow-scrolling:touch}
+  button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .tab{display:none}.tab.on{display:block}
 
   .row{margin-bottom:16px}
@@ -80,6 +81,19 @@
   #toast.ok{border-color:var(--ok);color:var(--ok)}#toast.bad{border-color:var(--bad);color:var(--bad)}
   #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:15px;
     background:rgba(0,0,0,.25)}
+  @media (max-height:520px){
+    .panel{right:1.5vw;width:min(340px,58vw);max-height:97vh}
+    header{padding:8px 12px 4px}header h1{font-size:16px}header h1 small{display:none}
+    .x{width:34px;height:34px}
+    nav{padding:0 10px 6px}nav button{padding:7px 2px;font-size:12px}
+    .body{padding:2px 12px 8px;min-height:0}
+    .row{margin-bottom:10px}
+    .sw{width:30px;height:30px}
+    .out{padding:7px 9px;margin-bottom:6px}
+    footer{padding:8px 12px 10px}.sum{margin-bottom:6px;font-size:13px}.btns button{padding:10px}
+    .rot{bottom:3vh;left:3vw;transform:none;padding:5px 10px}.rot button{width:42px;height:42px}.rot span{display:none}
+    #toast{top:3vh}
+  }
 </style>
 </head>
 <body>
@@ -129,7 +143,7 @@
 </div>
 
 <div class="rot" id="rot" style="display:none">
-  <button id="rl" title="หมุนซ้าย">⟲</button><span>หมุนตัวละคร (ลากเมาส์ได้)</span><button id="rr" title="หมุนขวา">⟳</button>
+  <button id="rl" title="หมุนซ้าย">⟲</button><span>หมุนตัวละคร (ลากหน้าจอได้)</span><button id="rr" title="หมุนขวา">⟳</button>
 </div>
 <div id="toast"></div>
 
@@ -139,7 +153,7 @@ if (typeof window.cef === 'undefined') {
   const L = {};
   window.cef = { on:(n,f)=>{L[n]=f}, emit:(n,...a)=>console.log('[cef.emit]',n,...a), hide:()=>{}, _fire:(n,...a)=>L[n]&&L[n](...a) };
   setTimeout(()=>{
-    cef._fire('wd:cat',0,'101,102,103,104','500,500,500,500');
+    cef._fire('wd:cat',0,'101,102,103,104,105,106','500,500,500,500,800,1200');
     cef._fire('wd:cat',1,'201,202','1500,1800');
     cef._fire('wd:cat',2,'301','1200');
     cef._fire('wd:cat',3,'','');
@@ -157,7 +171,7 @@ const CATS = [
 ];
 // ใส่ชื่อของแต่ละ id ได้ที่นี่ (ไม่ใส่ = โชว์ "ชื่อหมวด แบบที่ N")  ต้องตรงกับ id ในตาราง gWdItemDef
 const NAMES = {
-  101:'ผมแอฟโฟร 1', 102:'ผมแอฟโฟร 2', 103:'ทรงผม 3', 104:'ทรงผมตัวตลก'
+  101:'ผมแอฟโฟร 1', 102:'ผมแอฟโฟร 2', 103:'ทรงผม 3', 104:'ทรงผมตัวตลก', 105:'แสกกลาง', 106:'ผมยาวสไตล์เกาหลี'
   // 201:'เสื้อยืดขาว', 301:'ยีนส์ขายาว', 401:'รองเท้าผ้าใบ'
 };
 const COLORS = [ // ต้องเรียงตรงกับ gWdColorDef
@@ -258,25 +272,42 @@ window.addEventListener('contextmenu', e=>e.preventDefault());
 
 $('rl').onclick = ()=>emit('wd:rotate', -25);
 $('rr').onclick = ()=>emit('wd:rotate', 25);
-let drag=false, acc=0, lastSend=0;
-$('stage').addEventListener('mousedown', ()=>{drag=true;acc=0;$('stage').classList.add('drag');});
-window.addEventListener('mouseup', ()=>{drag=false;$('stage').classList.remove('drag');});
-window.addEventListener('mousemove', e=>{
-  if(!drag) return; acc += e.movementX; const now = Date.now();
+let drag=false, lastX=0, acc=0, lastSend=0;
+const stage=$('stage');
+const endDrag=()=>{drag=false;stage.classList.remove('drag');};
+stage.addEventListener('pointerdown', e=>{drag=true;lastX=e.clientX;acc=0;stage.classList.add('drag');try{stage.setPointerCapture(e.pointerId);}catch(_){}});
+stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+stage.addEventListener('pointermove', e=>{
+  if(!drag) return; acc += e.clientX - lastX; lastX = e.clientX; const now = Date.now();
   if (Math.abs(acc) >= 6 && now - lastSend > 60){ emit('wd:rotate', Math.round(acc*0.6)); acc=0; lastSend=now; }
 });
 
 /* ---------- รับ event จากเซิร์ฟเวอร์ ---------- */
+function on(name, fn){
+  cef.on(name, (...a)=>{
+    if (a.length === 1 && Array.isArray(a[0])) a = a[0];
+    else if (a.length === 1 && typeof a[0] === 'string' && a[0][0] === '[') { try{ a = JSON.parse(a[0]); }catch(e){} }
+    fn(...a);
+  });
+}
 const csv = s => String(s).split(',').filter(Boolean).map(Number);
-cef.on('wd:cat', (c, ids, prices)=>{ S.cats[+c] = { ids: csv(ids), prices: csv(prices) }; });
-cef.on('wd:init', (h, s, p, f, col, money, maxOut)=>{
+on('wd:cat', (c, ids, prices)=>{ S.cats[+c] = { ids: csv(ids), prices: csv(prices) }; });
+let openTimer=null;
+on('wd:open', ()=>{
+  S.tab = 0;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.t==='0'));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x.id==='tab-0'));
+  $('panel').style.display='none'; $('rot').style.display='none'; $('loading').style.display='flex';
+  clearTimeout(openTimer); openTimer = setTimeout(()=>emit('wd:ready'), 1500);
+});
+on('wd:init', (h, s, p, f, col, money, maxOut)=>{
   S.cur = [+h,+s,+p,+f]; S.pv = S.cur.slice();
   S.col = S.pvCol = +col; S.money = +money; S.maxOut = +maxOut || 5;
-  $('loading').style.display='none'; $('panel').style.display=''; $('rot').style.display='';
+  clearTimeout(openTimer); $('loading').style.display='none'; $('panel').style.display=''; $('rot').style.display='';
   render(); renderOutfits();
   emit('wd:cam', S.tab);
 });
-cef.on('wd:outfits', str=>{
+on('wd:outfits', str=>{
   S.outfits = String(str).split(';').filter(Boolean).map(p=>{
     const [u,h,hc,s,pp,f] = p.split(':').map(Number); return {used:u,h:h,hc:hc,s:s,p:pp,f:f};
   });
@@ -284,7 +315,7 @@ cef.on('wd:outfits', str=>{
 });
 const MSG = {1:['ซื้อสำเร็จ',1],2:['เงินไม่พอ',0],3:['ยังไม่ได้เปลี่ยนอะไร',0],4:['บันทึกชุดแล้ว',1],
              5:['สวมชุดแล้ว',1],6:['ลบชุดแล้ว',1],7:['ช่องนี้ว่าง',0],8:['กดยืนยัน/ซื้อก่อน แล้วค่อยบันทึกชุด',0]};
-cef.on('wd:toast', (code, money)=>{ S.money = +money; const m = MSG[code]; if (m) toast(m[0], m[1]); render(); });
+on('wd:toast', (code, money)=>{ S.money = +money; const m = MSG[code]; if (m) toast(m[0], m[1]); render(); });
 
 window.addEventListener('load', ()=> emit('wd:ready'));
 </script>
